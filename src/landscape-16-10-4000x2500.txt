@@ -35,7 +35,7 @@ centered
 [label]
 1700,1075,2225,100
 centered
-[font-np-album]%genre%  $year(%date%)
+[font-np-album]%genre%$if(%genre%,$if(%date%,  ,),)$year(%date%)
 
 *else
 
@@ -57,7 +57,7 @@ centered
 [label]
 1700,1075,2225,100
 centered
-[font-np-album]%genre%  $year(%date%)
+[font-np-album]%genre%$if(%genre%,$if(%date%,  ,),)$year(%date%)
 
 *end
 *else

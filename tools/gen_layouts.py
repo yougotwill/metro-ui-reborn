@@ -32,7 +32,12 @@ LENGTH = "[length]"
 
 def meta_line() -> str:
     """Landscape 'genre  year' line under the album (Metro: [genre]  [year])."""
-    return "[font-np-album]%genre%  $year(%date%)"
+    # The two-space separator is only emitted when both tags exist, so a missing
+    # genre or date never leaves stray spaces (which would push a centred label
+    # off-centre). With neither tag the label is empty and draws nothing.
+    # Nested $if rather than [..] sections: the skin parser treats square
+    # brackets as skin tags.
+    return "[font-np-album]%genre%$if(%genre%,$if(%date%,  ,),)$year(%date%)"
 
 
 # ── Element writers ─────────────────────────────────────────────────────────
