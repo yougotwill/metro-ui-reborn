@@ -409,6 +409,53 @@ This is a useful reference for the v2 direction. It's closer to the Windows Phon
 - Ported Metro UI layouts and palette are derived from BkunS's unlicensed work. We should credit them
   prominently, say plainly that those parts aren't ours to relicense, and replace the Microsoft-derived icons.
 
+## 8. Icons: Fluent UI System Icons
+
+Source: https://github.com/microsoft/fluentui-system-icons (MIT, © Microsoft). Icons ship as SVG in
+`assets/<Name>/SVG/ic_fluent_<name>_<size>_<regular|filled>.svg`.
+- **Don't confuse it with the *Segoe Fluent Icons* font.** That font ships with Windows 11 and has a
+  restrictive licence. Only the GitHub icon repo is MIT.
+- **Licence obligation:** MIT requires keeping Microsoft's copyright and permission notice. Ship a
+  `THIRD-PARTY-NOTICES` file (in the repo and inside the `.fbskin`). MIT content inside a CC BY-SA
+  work is fine.
+- **Style vs. Metro (Segoe MDL2):** same subjects and the same outline look, but Fluent has round caps
+  and joins, curved shuffle and repeat arrows, and fills more of its box. Metro is angular, with mitred
+  corners and thinner strokes. Fluent reads as "Windows 11 Metro", which suits a "Reborn".
+- **Pick one size for every icon.** Fluent stroke weight is designed per size, so mixing a 48 px
+  and a 24 px source gives uneven line weights. **24** is the only size every candidate below has.
+  Render with `magick -background none -density N in.svg -resize 500x500 out.png` after replacing
+  `fill="#212121"` with the colour we want.
+- Use **Regular** for the resting state and **Filled** for `-hot` and "on" states. That replaces Metro's
+  dim/white image pairs.
+
+| Metro slot | Fluent icon (24 regular) |
+|---|---|
+| play / pause | `Play` / `Pause` |
+| skipprev / skipnext | `Previous` / `Next` |
+| shuffle (off / on) | `Arrow Shuffle Off` / `Arrow Shuffle` |
+| repeat (off / all / one) | `Arrow Repeat All Off` / `Arrow Repeat All` / `Arrow Repeat 1` |
+| menu | `More Horizontal` |
+| vol_high / vol_mute, iconspeaker | `Speaker 2` / `Speaker Mute` |
+| iconadd / iconremove | `Add` / `Subtract` |
+| iconsliders | `Options` |
+| iconlist, Folder-Playlist | `Text Bullet List` |
+| iconfolder | `Folder` |
+| Folder-Album / -Compilation | `Album` / `Collections` |
+| Folder-All | `Grid` |
+| Folder-Artist | `Person` |
+| Folder-Bits | `Data Bar Vertical` |
+| Folder-Chorus / -Orchestra | `People Audience` / `People Community` |
+| Folder-Composer | `Calligraphy Pen` |
+| Folder-Genre / -Style / -Type | `Tag` / `Shapes` / `Document` (to be confirmed) |
+| Folder-Instrument | `Guitar` |
+| Folder-Period / -Year | `Hourglass` / `Calendar` |
+| Folder-Rating | `Star` |
+| Folder-Title | `Text T` |
+| Folder-UPnP | `Server` |
+| Folder-Shuffle | `Arrow Shuffle` |
+| defaultart (no art) | `Music Note 2` on a flat tile |
+| radio / live badge (new) | `Live` |
+
 ## References
 
 - Hydrogenaudio wiki — foobar2000 Mobile: Skin file format (official format 2 spec, last edited 27 June 2026):
