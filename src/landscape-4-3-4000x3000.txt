@@ -125,12 +125,12 @@ seek-track.png
 seek-progress.png
 
 [label]
-75,2200,300,100
+75,2265,300,100
 left
 [font-np-time][currentposition]
 
 [label]
-3625,2200,300,100
+3625,2265,300,100
 right
 [length]
 
@@ -141,12 +141,12 @@ right
 75,2115,3850,20
 
 [label]
-75,2200,300,100
+75,2265,300,100
 left
 [font-np-time][currentposition]
 
 [label]
-3625,2200,300,100
+3625,2265,300,100
 right
 [font-np-time]$char(9679)  LIVE
 
@@ -160,12 +160,12 @@ seek-track.png
 seek-progress.png
 
 [label]
-75,2200,300,100
+75,2265,300,100
 left
 [font-np-time][currentposition]
 
 [label]
-3625,2200,300,100
+3625,2265,300,100
 right
 [length]
 

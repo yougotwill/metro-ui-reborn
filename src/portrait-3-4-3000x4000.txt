@@ -24,12 +24,12 @@ seek-track.png
 seek-progress.png
 
 [label]
-250,2700,300,100
+250,2765,300,100
 left
 [font-np-time][currentposition]
 
 [label]
-2450,2700,300,100
+2450,2765,300,100
 right
 [length]
 
@@ -40,12 +40,12 @@ right
 250,2615,2500,20
 
 [label]
-250,2700,300,100
+250,2765,300,100
 left
 [font-np-time][currentposition]
 
 [label]
-2450,2700,300,100
+2450,2765,300,100
 right
 [font-np-time]$char(9679)  LIVE
 
@@ -59,12 +59,12 @@ seek-track.png
 seek-progress.png
 
 [label]
-250,2700,300,100
+250,2765,300,100
 left
 [font-np-time][currentposition]
 
 [label]
-2450,2700,300,100
+2450,2765,300,100
 right
 [length]
 
@@ -75,76 +75,76 @@ right
 *if radio
 
 [label]
-250,2825,2500,125
+250,2890,2500,125
 left
 [font-np-title]%title%
 
 [label]
-250,2980,2500,95
+250,3045,2500,95
 left
 [font-np-detail]$if(%artist%,%artist%,)
 
 [label]
-250,3110,2500,95
+250,3175,2500,95
 left
 [font-np-detail][infosource-nowplaying-static]%title%
 
 [label]
-250,3235,2500,95
+250,3300,2500,95
 left
 [font-np-detail][infosource-nowplaying-static]$if(%genre%,%genre%,)
 
 [label]
-250,3360,2500,95
+250,3425,2500,95
 left
 [font-np-detail]$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,)
 
 *elseif classical
 
 [label]
-250,2825,2500,125
+250,2890,2500,125
 left
 [font-np-title]%title%
 
 [label]
-250,2980,2500,95
+250,3045,2500,95
 left
 [font-np-detail]$if(%artist%%composer%,$if(%artist%,%artist%$if(%composer%,  $char(183)  ,),)$if(%composer%,%composer%,),$if(%album%,%album%,$if(%__codec%%__bitrate%,$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,),)))
 
 [label]
-250,3110,2500,95
+250,3175,2500,95
 left
 [font-np-detail]$if(%artist%%composer%,$if(%album%,%album%,$if(%__codec%%__bitrate%,$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,),)),$if(%album%,$if(%__codec%%__bitrate%,$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,),),))
 
 [label]
-250,3235,2500,95
+250,3300,2500,95
 left
 [font-np-detail]$if(%artist%%composer%,$if(%album%,$if(%__codec%%__bitrate%,$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,),),),)
 
 *else
 
 [label]
-250,2825,2500,125
+250,2890,2500,125
 left
 [font-np-title]%title%
 
 [label]
-250,2980,2500,95
+250,3045,2500,95
 left
 [font-np-detail]$if(%artist%,%artist%,$if(%album%,%album%,$if(%genre%%date%,$if(%genre%,%genre%$if(%date%,  $char(183)  ,),)$if(%date%,$year(%date%),),$if(%__codec%%__bitrate%,$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,),))))
 
 [label]
-250,3110,2500,95
+250,3175,2500,95
 left
 [font-np-detail]$if(%artist%,$if(%album%,%album%,$if(%genre%%date%,$if(%genre%,%genre%$if(%date%,  $char(183)  ,),)$if(%date%,$year(%date%),),$if(%__codec%%__bitrate%,$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,),))),$if(%album%,$if(%genre%%date%,$if(%genre%,%genre%$if(%date%,  $char(183)  ,),)$if(%date%,$year(%date%),),$if(%__codec%%__bitrate%,$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,),)),$if(%genre%%date%,$if(%__codec%%__bitrate%,$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,),),)))
 
 [label]
-250,3235,2500,95
+250,3300,2500,95
 left
 [font-np-detail]$if(%artist%,$if(%album%,$if(%genre%%date%,$if(%genre%,%genre%$if(%date%,  $char(183)  ,),)$if(%date%,$year(%date%),),$if(%__codec%%__bitrate%,$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,),)),$if(%genre%%date%,$if(%__codec%%__bitrate%,$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,),),)),$if(%album%,$if(%genre%%date%,$if(%__codec%%__bitrate%,$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,),),),))
 
 [label]
-250,3360,2500,95
+250,3425,2500,95
 left
 [font-np-detail]$if(%artist%,$if(%album%,$if(%genre%%date%,$if(%__codec%%__bitrate%,$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,),),),),)
 

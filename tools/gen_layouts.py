@@ -20,10 +20,6 @@ SRC = Path(__file__).resolve().parent.parent / "src"
 # on Android, Dec 2026). On by default, as in Metro; --no-volume leaves them out.
 WITH_VOLUME = True
 
-# Device test only: --simple-seek writes the seek bar unconditionally, like the
-# original Metro (no *if seekable / LIVE branch).
-SIMPLE_SEEK = False
-
 # ── Palette (Metro UI Dark) ─────────────────────────────────────────────────
 ART_BG = "15,15,15"      # behind album art
 PANEL_BG = "25,25,25"    # control panel
@@ -102,17 +98,19 @@ LANDSCAPE_ROWS = [(0, 150), (210, 110), (380, 110), (550, 110), (720, 110)]
 
 
 # ── Shared blocks ───────────────────────────────────────────────────────────
-def seek_area(L, x, y, w, times_y):
+SEEK_H = 250        # seek bar box: tall enough to touch, but on a TV the focus
+TIMES_GAP = 15      # ring covers the whole box, so the times sit just below it
+
+
+def seek_area(L, x, y, w):
     """Seek bar with elapsed/length. A playing stream that can't seek gets a
     static line, the elapsed (listening) time and a LIVE marker instead.
     'seekable' is false when stopped too, so it's only tested while playing."""
+    times_y = y + SEEK_H + TIMES_GAP
     def bar():
-        L.position(x, y, w, 250)
+        L.position(x, y, w, SEEK_H)
         L.label(x, times_y, 300, 100, "left", ELAPSED)
         L.label(x + w - 300, times_y, 300, 100, "right", LENGTH)
-    if SIMPLE_SEEK:
-        bar()
-        return
     L.raw("*if playing", "*if seekable", "")
     bar()
     L.raw("*else", "")
@@ -208,19 +206,19 @@ class Layout:
 # transcribed from Metro UI (Dark) 1.6.
 PORTRAIT = {
     "portrait-9-16-2250x4000.txt": dict(
-        W=2250, art=2250, ax=0, m=50, cw=2150, times_y=2450, rows_y=2575,
+        W=2250, art=2250, ax=0, m=50, cw=2150, rows_y=2640,
         idle_y=2725, next_y=3275, next_w=1900,
         btn_y=3575, skipback=500, play=975, skipnext=1500, menu=1975),
     "portrait-10-16-2500x4000.txt": dict(
-        W=2500, art=2250, ax=125, m=125, cw=2250, times_y=2440, rows_y=2575,
+        W=2500, art=2250, ax=125, m=125, cw=2250, rows_y=2640,
         idle_y=2725, next_y=3275, next_w=2000,
         btn_y=3575, skipback=600, play=1100, skipnext=1650, menu=2175),
     "portrait-2-3-2666x4000.txt": dict(
-        W=2666, art=2250, ax=208, m=208, cw=2250, times_y=2450, rows_y=2575,
+        W=2666, art=2250, ax=208, m=208, cw=2250, rows_y=2640,
         idle_y=2725, next_y=3300, next_w=2000,
         btn_y=3575, skipback=683, play=1183, skipnext=1733, menu=2258),
     "portrait-3-4-3000x4000.txt": dict(
-        W=3000, art=2500, ax=250, m=250, cw=2500, times_y=2700, rows_y=2825,
+        W=3000, art=2500, ax=250, m=250, cw=2500, rows_y=2890,
         idle_y=2975, next_y=None, next_w=None,          # 3:4 has no room for "next"
         btn_y=3550, skipback=800, play=1350, skipnext=1950, menu=2550),
 }
@@ -237,7 +235,7 @@ def portrait(name, p):
 
     L.comment("control panel + seek bar")
     L.rect(PANEL_BG, 0, art, W, H - art)
-    seek_area(L, m, art, cw, p["times_y"])
+    seek_area(L, m, art, cw)
 
     L.comment("track info")
     track_info(L, m, cw, p["rows_y"], PORTRAIT_ROWS, p["idle_y"])
@@ -305,7 +303,7 @@ def landscape(name, p):
 
     L.comment("control panel + seek bar")
     L.rect(PANEL_BG, 0, top, W, H - top)
-    seek_area(L, bx, top, bw, top + 200)
+    seek_area(L, bx, top, bw)
 
     if WITH_VOLUME:
         L.comment("volume: legacy elements, see WITH_VOLUME")
@@ -327,15 +325,13 @@ def landscape(name, p):
 
 def main():
     import argparse
-    global SRC, WITH_VOLUME, SIMPLE_SEEK
+    global SRC, WITH_VOLUME
     ap = argparse.ArgumentParser(description="Generate Metro UI Reborn layouts")
     ap.add_argument("--out", type=Path, default=SRC, help="output folder (default: src/)")
     ap.add_argument("--no-volume", action="store_true",
                     help="leave out the legacy [volume] slider and mute button")
-    ap.add_argument("--simple-seek", action="store_true",
-                    help="device test: unconditional seek bar, no LIVE branch")
     a = ap.parse_args()
-    SRC, WITH_VOLUME, SIMPLE_SEEK = a.out.resolve(), not a.no_volume, a.simple_seek
+    SRC, WITH_VOLUME = a.out.resolve(), not a.no_volume
     for name, p in PORTRAIT.items():
         portrait(name, p)
     for name, p in LANDSCAPE.items():
