@@ -24,6 +24,35 @@ BUTTON_ACTIONS = {"playnpause", "play", "pause", "stop", "skipnext", "skipback",
 CONDITIONS = {"playing", "paused", "next", "classical", "radio", "seekable"}
 BUILTIN_FONTS = {"font-title", "font-artist", "font-album", "font-generic"}  # -> *font fallback
 IMG = re.compile(r"\.(png|webp|jpe?g)$", re.I)
+# fields that always have a value (title falls back to the file name)
+ALWAYS_SET = {"title", "filename", "codec", "__codec", "length", "playback_time"}
+GUARDS = ("$if(", "$if2(", "$if3(", "$ifgreater(", "$iflonger(", "$ifequal(")
+
+
+def unguarded_fields(content: str) -> list[str]:
+    """%fields% not inside a $if-style function: these print '?' when the tag is
+    missing (seen on device as '?' for album and '?0000' for genre + $year)."""
+    out, stack, i = [], [], 0
+    while i < len(content):
+        if content[i] == "$":
+            m = re.match(r"\$\w+\(", content[i:])
+            if m:
+                stack.append(m.group(0) in GUARDS)
+                i += len(m.group(0))
+                continue
+        if content[i] == "(":
+            stack.append(False)
+        elif content[i] == ")" and stack:
+            stack.pop()
+        elif content[i] == "%":
+            end = content.find("%", i + 1)
+            if end > i:
+                field = content[i + 1:end].lower()
+                if not any(stack) and field not in ALWAYS_SET:
+                    out.append(field)
+                i = end
+        i += 1
+    return out
 
 
 class Lint:
@@ -160,6 +189,9 @@ class Lint:
                 flags = set(p[1].split(","))
                 if not flags & {"left", "right", "centered"}:
                     self.err(where, f"label flags {p[1]!r} need left/right/centered")
+                for field in unguarded_fields(p[2]):
+                    self.warn(where, f"%{field}% outside $if() prints '?' when the tag is "
+                                     f"missing; use $if(%{field}%,%{field}%,)")
                 for tag in re.findall(r"\[(font-[\w-]+)\]", p[2]):
                     if tag not in fonts and tag not in BUILTIN_FONTS:
                         self.err(where, f"[{tag}] is not defined in skindef.txt")

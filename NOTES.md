@@ -314,6 +314,25 @@ like tags.
 
 ---
 
+### 4.1 Learned on a real device (Android, Dec 2026)
+
+- **PNGs must be 8-bit RGBA (colour type 6).** Our first builds had a mix of 16-bit RGBA,
+  16-bit grey+alpha and 4-bit greyscale PNGs, which ImageMagick picks automatically. The app listed
+  the skin but **silently fell back to the Black skin** when it was selected. Re-rendering everything
+  as `PNG32:` with `-strip` (only `IHDR/IDAT/IEND`, like Reformation and the official skins) fixed it.
+  `tools/lint.py` now rejects any other PNG format.
+- **A skin that fails to load gives no error.** The app just shows the built-in Black skin, so
+  feedback can be about the wrong skin. Give test builds distinct `name:` values and bisect with
+  several packages per device session (`tools/build.sh --tests`).
+- **Missing tags print `?`.** A bare `%album%` shows `?` when the tag is missing, and `$year()` of a
+  missing `%date%` shows `0000` (seen as `?0000` for `%genre%$year(%date%)`). Wrap optional
+  fields: `$if(%album%,%album%,)`. `[...]` sections aren't an option because the skin reads
+  brackets as its own tags. `%title%` falls back to the file name. `tools/lint.py` warns on
+  unguarded fields.
+- Not yet verified: whether the legacy `[volume]` element and `mute` action still work in format 2
+  (test build G). Extra non-skin files such as `LICENSE.txt` were never isolated, because the PNG
+  problem masked every test. The release package leaves them out.
+
 ## 5. Metro UI (Dark) 1.6 — anatomy of the v1 skin
 
 By BkunS, format 1, 8 layouts (4000-unit long side).

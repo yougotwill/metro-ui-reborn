@@ -111,14 +111,19 @@ def evaluate(content: str, sd: dict, data: dict):
         return m.group(0)
 
     text = re.sub(r"\[([\w -]+?)\]", tag, content)
-    text = re.sub(r"%([\w ]+)%", lambda m: data.get(m.group(1).lower(), ""), text)
+    # Like the app: a missing field prints "?" ($year of it prints "0000"),
+    # but counts as false inside $if(). MISSING marks it until the end.
+    MISSING = "\x01"
+    text = re.sub(r"%([\w ]+)%", lambda m: data.get(m.group(1).lower()) or MISSING, text)
     for _ in range(5):   # innermost-first, a few passes
-        text = re.sub(r"\$year\(([^(),]*)\)", lambda m: m.group(1)[:4], text)
+        text = re.sub(r"\$year\(([^(),]*)\)",
+                      lambda m: "0000" if MISSING in m.group(1) else m.group(1)[:4], text)
         text = re.sub(r"\$upper\(([^(),]*)\)", lambda m: m.group(1).upper(), text)
         text = re.sub(r"\$if\(([^(),]*),([^(),]*)(?:,([^(),]*))?\)",
-                      lambda m: m.group(2) if m.group(1).strip() else (m.group(3) or ""), text)
+                      lambda m: m.group(2) if m.group(1).replace(MISSING, "").strip()
+                      else (m.group(3) or ""), text)
         text = re.sub(r"\$char\((\d+)\)", lambda m: chr(int(m.group(1))), text)
-    text = text.replace("'", "")
+    text = text.replace(MISSING, "?").replace("'", "")
     return text.strip(), rgb, bold, italic
 
 

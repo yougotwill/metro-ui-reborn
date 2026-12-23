@@ -37,7 +37,7 @@ right
 [label]
 250,2850,2500,100
 left
-[font-np-composer]%composer%
+[font-np-composer]$if(%composer%,%composer%,)
 
 [label]
 250,2950,2500,200
@@ -47,12 +47,12 @@ centered
 [label]
 250,3175,2500,125
 centered
-[font-np-artist]%artist%
+[font-np-artist]$if(%artist%,%artist%,)
 
 [label]
 250,3325,2500,100
 centered
-[font-np-album]%album%
+[font-np-album]$if(%album%,%album%,)
 
 *else
 
@@ -64,12 +64,12 @@ centered
 [label]
 250,3075,2500,150
 centered
-[font-np-artist]%artist%
+[font-np-artist]$if(%artist%,%artist%,)
 
 [label]
 250,3275,2500,125
 centered
-[font-np-album]%album%
+[font-np-album]$if(%album%,%album%,)
 
 *end
 *else
@@ -107,7 +107,7 @@ skipnext.png
 skipnext-hot.png
 
 [button]
-2550,3600,200,200
+2550,3575,200,200
 menu
 menu.png
 menu-hot.png

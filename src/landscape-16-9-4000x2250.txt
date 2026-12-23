@@ -15,7 +15,7 @@ main
 [label]
 1650,150,2150,100
 left
-[font-np-composer]%composer%
+[font-np-composer]$if(%composer%,%composer%,)
 
 [label]
 1650,250,2150,300
@@ -25,12 +25,12 @@ centered
 [label]
 1650,600,2150,150
 centered
-[font-np-artist]%artist%
+[font-np-artist]$if(%artist%,%artist%,)
 
 [label]
 1650,775,2150,125
 centered
-[font-np-album]%album%
+[font-np-album]$if(%album%,%album%,)
 
 *else
 
@@ -42,17 +42,17 @@ centered
 [label]
 1650,450,2150,175
 centered
-[font-np-artist]%artist%
+[font-np-artist]$if(%artist%,%artist%,)
 
 [label]
 1650,725,2150,125
 centered
-[font-np-album]%album%
+[font-np-album]$if(%album%,%album%,)
 
 [label]
 1650,900,2150,100
 centered
-[font-np-album]%genre%$if(%genre%,$if(%date%,  ,),)$year(%date%)
+[font-np-album]$if(%genre%,%genre%$if(%date%,  ,),)$if(%date%,$year(%date%),)
 
 *end
 *else
@@ -125,7 +125,7 @@ skipnext.png
 skipnext-hot.png
 
 [button]
-2975,1850,200,200
+3050,1850,200,200
 shuffle
 shuffle-off.png
 shuffle-hot.png
@@ -133,7 +133,7 @@ shuffle-on.png
 shuffle-hot.png
 
 [button]
-3250,1850,200,200
+3325,1850,200,200
 repeat
 repeat-off.png
 repeat-hot.png
@@ -141,7 +141,7 @@ repeat-on.png
 repeat-hot.png
 
 [button]
-3600,1900,200,200
+3600,1850,200,200
 menu
 menu.png
 menu-hot.png

@@ -25,10 +25,17 @@ ART_BG = "15,15,15"      # behind album art
 PANEL_BG = "25,25,25"    # control panel
 
 # ── Label content (format 2: skin tags + title formatting) ──────────────────
+# A bare %field% whose tag is missing prints "?" (and $year() of a missing date
+# prints "0000"), so optional fields are wrapped in $if(%x%,%x%,). %title% is
+# left bare: foobar2000 falls back to the file name when there is no title tag.
+def opt(field: str) -> str:
+    return f"$if(%{field}%,%{field}%,)"
+
+
 TITLE = "[font-np-title]%title%"
-ARTIST = "[font-np-artist]%artist%"
-ALBUM = "[font-np-album]%album%"
-COMPOSER = "[font-np-composer]%composer%"
+ARTIST = "[font-np-artist]" + opt("artist")
+ALBUM = "[font-np-album]" + opt("album")
+COMPOSER = "[font-np-composer]" + opt("composer")
 NOT_PLAYING = "[font-np-muted]Not Playing"
 NEXT = "Next: [font-np-next][nexttitle][font-np-muted] - [nextartist]"
 ELAPSED = "[font-np-time][currentposition]"
@@ -42,7 +49,8 @@ def meta_line() -> str:
     # off-centre). With neither tag the label is empty and draws nothing.
     # Nested $if rather than [..] sections: the skin parser treats square
     # brackets as skin tags.
-    return "[font-np-album]%genre%$if(%genre%,$if(%date%,  ,),)$year(%date%)"
+    return ("[font-np-album]$if(%genre%,%genre%$if(%date%,  ,),)"
+            "$if(%date%,$year(%date%),)")
 
 
 # ── Element writers ─────────────────────────────────────────────────────────
@@ -170,7 +178,7 @@ def portrait(name, p):
     L.button("skipback", p["skipback"], by, 250, "skipback")
     L.button("playnpause", p["play"], by - 25, 300, "play", on="pause")
     L.button("skipnext", p["skipnext"], by, 250, "skipnext")
-    L.button("menu", p["menu"], by + 50, 200, "menu")
+    L.button("menu", p["menu"], by + 25, 200, "menu")   # centred on the skip buttons
     L.write(name)
 
 
@@ -184,28 +192,28 @@ LANDSCAPE = {
         np=dict(title=(150, 250), artist=(450, 175), album=(725, 125), meta=(900, 100)),
         idle_y=400, next_y=1100, next_w=1900,
         bar=(200, 3600), ctl_y=1850, vol_w=550,
-        skipback=1350, play=1825, skipnext=2350, shuffle=2975, repeat=3250, menu=3600),
+        skipback=1350, play=1825, skipnext=2350),
     "landscape-16-10-4000x2500.txt": dict(
         H=2500, top=1700, art=(75, 75, 1550), col=1700, cw=2225, meta_cl=(1075, 100),
         cl=dict(composer=(125, 100), title=(225, 300), artist=(575, 150), album=(900, 125)),
         np=dict(title=(150, 250), artist=(500, 175), album=(850, 125), meta=(1075, 100)),
         idle_y=325, next_y=1350, next_w=1975,
         bar=(75, 3850), ctl_y=2125, vol_w=600,
-        skipback=1300, play=1825, skipnext=2400, shuffle=3050, repeat=3325, menu=3725),
+        skipback=1300, play=1825, skipnext=2400),
     "landscape-3-2-4000x2666.txt": dict(
         H=2666, top=1800, art=(75, 75, 1650), col=1800, cw=2125, meta_cl=(1175, 100),
         cl=dict(composer=(150, 100), title=(250, 300), artist=(625, 150), album=(975, 125)),
         np=dict(title=(175, 250), artist=(550, 175), album=(950, 125), meta=(1150, 100)),
         idle_y=400, next_y=1450, next_w=1875,
         bar=(75, 3850), ctl_y=2250, vol_w=600,
-        skipback=1300, play=1825, skipnext=2400, shuffle=3050, repeat=3325, menu=3725),
+        skipback=1300, play=1825, skipnext=2400),
     "landscape-4-3-4000x3000.txt": dict(
         H=3000, top=2000, art=(75, 125, 1750), col=1900, cw=2025, meta_cl=(1225, 100),
         cl=dict(composer=(250, 100), title=(350, 300), artist=(700, 150), album=(1025, 125)),
         np=dict(title=(250, 250), artist=(600, 175), album=(900, 125), meta=(1100, 100)),
         idle_y=400, next_y=1525, next_w=1775,
         bar=(75, 3850), ctl_y=2525, vol_w=600,
-        skipback=1350, play=1825, skipnext=2350, shuffle=3050, repeat=3300, menu=3725),
+        skipback=1350, play=1825, skipnext=2350),
 }
 
 
@@ -259,9 +267,12 @@ def landscape(name, p):
     L.button("skipback", p["skipback"], cy - 50, 300, "skipback")
     L.button("playnpause", p["play"], cy - 75, 350, "play", on="pause")
     L.button("skipnext", p["skipnext"], cy - 50, 300, "skipnext")
-    L.toggle("shuffle", p["shuffle"], cy, 200, "shuffle")
-    L.toggle("repeat", p["repeat"], cy, 200, "repeat")
-    L.button("menu", p["menu"], cy + 50, 200, "menu")
+    # shuffle, repeat, menu: one row of 200-unit buttons, 275 apart, ending
+    # flush with the right end of the seek bar
+    menu_x = bx + bw - 200
+    L.toggle("shuffle", menu_x - 550, cy, 200, "shuffle")
+    L.toggle("repeat", menu_x - 275, cy, 200, "repeat")
+    L.button("menu", menu_x, cy, 200, "menu")
     L.write(name)
 
 
