@@ -16,7 +16,7 @@ app v1.5+) and tested on Android phones, Android TV (with the remote) and iPhone
   iPhone's app area), tablets and Android TV, in portrait and landscape. foobar2000 picks the closest
   match automatically (see [Supported screens](#supported-screens)).
 - **Track information that adapts to your tags**: title, artist, album, genre · year and
-  codec · bitrate in left-aligned rows. Empty rows close up, so a track without an album has no gaps.
+  codec · bitrate in rows. Empty rows close up, so a track without an album has no gaps.
 - **Classical tracks** show *Artist · Composer*
 - **Live streams and internet radio**: the current song and artist, the station name and genre (which
   stay visible when song titles arrive), codec · bitrate, and a **● LIVE** marker in place of the seek bar
