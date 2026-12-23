@@ -137,6 +137,12 @@ skin: WWWxHHH[-phone|-tablet|-tv] filename.txt
 - Selection: the app first looks at subskins of the device's class and picks the closest **aspect
   ratio**. If none match, it tries other classes (TV → tablet → phone).
 - Orientation is implied by W>H vs H>W. Provide both if the app can rotate.
+- **The app matches its drawing area, not the whole screen, and stretches to fit.** On an iPhone the
+  area seems to exclude the status bar and the home-indicator bar (390×763 pt ≈ 0.511 instead of
+  390×844 ≈ 0.462). The closest canvas is then scaled to that area, apparently unevenly. Our 19.5:9
+  canvas came out squashed about 10% vertically: square shuffle/repeat tiles looked flattened in
+  portrait [device, iOS Dec 2026, diagnosis being confirmed]. Reformation's "notHSB" canvases
+  (1125×1930, 1125×2166) exist for exactly this. Metro UI Reborn adds 2250×4332 (= 1125×2166).
 - Canvas sizes are free: only the **ratio** matters for selection, and the size sets the coordinate
   units. Keeping one dimension fixed across related layouts (portrait width 2250, landscape height
   2250) means element sizes stay the same, and only the extra space needs distributing.
@@ -447,11 +453,14 @@ the build. The rules apply to derived and TV layouts too.
   (portrait).
 - The landscape top padding above the rows is 1.5× Metro's original. On 16:9, "Next:" sits about
   halfway between the last row and the control bar.
-- **Portrait home-indicator margin:** on phones taller than 16:9, the bottom button row ends at least
-  4.1% of the screen height above the bottom edge (200 units on 19.5:9), clear of the iPhone
-  home-indicator bar. Before this, the row sat 60 units from the edge and looked squeezed on iOS.
-- **Portrait gaps:** rows → "Next:" stays at the 25-unit minimum, and the other gaps share the spare
-  height.
+- **Portrait home-indicator margin:** on full-screen tall canvases (H/W ≥ 2, i.e. 19.5:9 and up), the
+  bottom button row ends at least 4.1% of the height above the edge (200 units on 19.5:9). The
+  notHSB canvas (2250×4332) already excludes the bar and keeps the normal margin.
+- **Portrait gaps** (`MIN_GAPS` + `GAP_WEIGHTS`): at least 60 between "Next:" and the volume row (so it
+  doesn't crowd "Next:"), 10 between the volume row and the transport (the buttons sit with the
+  slider), 25 elsewhere. Spare height is shared by weight, mostly to "Next:" → volume.
+- **Fitting order:** full size → keep "Next:" with buttons down to 85% → the same at base size → drop
+  "Next:" with buttons down to 70%.
 - The volume bar images have 15 px of end padding (of 600), and the mute button sits 20 units from the
   slider box, so the bar visibly starts right after the speaker icon.
 

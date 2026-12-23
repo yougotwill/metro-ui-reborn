@@ -233,6 +233,9 @@ PORTRAIT_SCREENS = {
     "portrait-10-16-2500x4000.txt": (2500, 4000, 2250, 125, 125, 2250),
     "portrait-2-3-2666x4000.txt": (2666, 4000, 2250, 208, 208, 2250),
     "portrait-3-4-3000x4000.txt": (3000, 4000, 2250, 375, 250, 2500),
+    # the app's drawing area on an iPhone without the status and home-indicator
+    # bars (Reformation's "notHSB" 1125x2166): avoids stretching 19.5:9 into it
+    "portrait-9-17.3-2250x4332.txt": (2250, 4332, 2250, 0, 50, 2150),
     "portrait-9-19.5-2250x4875.txt": (2250, 4875, 2250, 0, 50, 2150),
     "portrait-9-20-2250x5000.txt": (2250, 5000, 2250, 0, 50, 2150),
     "portrait-9-21-2250x5250.txt": (2250, 5250, 2250, 0, 50, 2150),
@@ -247,55 +250,79 @@ P_VOL_SIDE = 150                    # extra side padding for the mute + volume r
 P_VOL_GAP = 20                      # mute button to slider box
 
 
-# Phones taller than 16:9 have a home-indicator bar (iPhone: ~34 of 844 pt,
-# about 4% of the height). Keep the bottom button row clear of it.
+# Full-screen tall phones (about 9:19 and taller) have a home-indicator bar
+# (iPhone: ~34 of 844 pt, about 4% of the height); keep the bottom row clear.
+# Shorter canvases such as the "notHSB" one already exclude it.
 HOME_BAR = 0.041
+HOME_BAR_FROM = 2.0                 # H / W at which the home-bar margin applies
+
+# How spare height is shared between the gaps (rows -> Next stays at the
+# minimum). Next -> volume gets the most so the volume row isn't on top of
+# "Next:"; volume -> transport the least so the buttons sit with the slider.
+GAP_WEIGHTS = {"times_rows": 1.0, "rows_next": 0.0, "next_vol": 2.0,
+               "vol_play": 0.5, "play_toggles": 1.0}
+# Minimum per gap (spare height is added on top by GAP_WEIGHTS)
+MIN_GAPS = {"times_rows": 25, "rows_next": 25, "next_vol": 60, "vol_play": 10, "play_toggles": 25}
+KEEP_NEXT_MIN = 0.85                # shrink buttons to this before dropping "Next:"
 
 
 def plan_portrait(H, art, W=2250):
     """Fit the stack into the panel; returns sizes, y positions and flags.
 
-    Gaps: the one between the track rows and "Next:" stays at the minimum; the
-    others share the spare height evenly."""
+    Order of preference: everything at the screen's size scale; keep "Next:"
+    with buttons down to 85%; the same at the base size scale; drop "Next:"
+    (buttons down to 70%)."""
     panel = H - art
-    k = max(1.0, panel / BASE_PANEL) ** 0.35        # taller screens: everything a bit larger
-    z = lambda v: round(v * k)                      # noqa: E731
-    rows = [(z(dy), z(h)) for dy, h in PORTRAIT_ROWS]
-    rows_h = rows[-1][0] + rows[-1][1]
-    seek_h, times_gap, times_h = z(SEEK_H), z(TIMES_GAP), z(100)
-    fixed = seek_h + times_gap + times_h + rows_h
-    buttons = z(P_VOL) + z(P_PLAY) + z(P_TOGGLE)    # one row each
-    min_gap = 25
-    margin = round(H * HOME_BAR) if H / W > 16 / 9 + 0.01 else z(50)
+    margin_home = round(H * HOME_BAR) if H / W >= HOME_BAR_FROM else None
 
-    def need(with_next, kb):
-        gaps = 5 if with_next else 4
-        return fixed + (z(P_NEXT) if with_next else 0) + buttons * kb + margin + min_gap * gaps
+    def attempt(k, with_next):
+        z = lambda v: round(v * k)                  # noqa: E731
+        rows = [(z(dy), z(h)) for dy, h in PORTRAIT_ROWS]
+        rows_h = rows[-1][0] + rows[-1][1]
+        seek_h, times_gap, times_h = z(SEEK_H), z(TIMES_GAP), z(100)
+        margin = margin_home if margin_home is not None else z(50)
+        names = ["times_rows", "rows_next", "next_vol", "vol_play", "play_toggles"] if with_next \
+            else ["times_rows", "next_vol", "vol_play", "play_toggles"]   # next_vol = rows -> volume
+        fixed = seek_h + times_gap + times_h + rows_h + (z(P_NEXT) if with_next else 0) \
+            + margin + sum(MIN_GAPS[n] for n in names)
+        buttons = z(P_VOL) + z(P_PLAY) + z(P_TOGGLE)
+        kb = min(1.0, int((panel - fixed) / buttons * 100) / 100)   # floor to 1%: rounding headroom
+        return dict(k=k, z=z, rows=rows, rows_h=rows_h, seek_h=seek_h, times_gap=times_gap,
+                    times_h=times_h, margin=margin, names=names, fixed=fixed,
+                    buttons=buttons, kb=kb, with_next=with_next)
 
-    with_next, kb = True, 1.0
-    if need(True, 1.0) > panel:
-        with_next = False
-        if need(False, 1.0) > panel:
-            kb = (panel - need(False, 0.0)) / buttons
-    assert kb >= 0.7, f"portrait {H}: buttons would shrink to {kb:.2f}"
+    k_screen = max(1.0, panel / BASE_PANEL) ** 0.35
+    for k, with_next, kb_min in ((k_screen, True, KEEP_NEXT_MIN), (1.0, True, KEEP_NEXT_MIN),
+                                 (k_screen, False, 0.7), (1.0, False, 0.7)):
+        a = attempt(k, with_next)
+        if a["kb"] >= kb_min:
+            break
+    else:
+        raise AssertionError(f"portrait {H}: stack does not fit")
+
+    z, kb, k = a["z"], a["kb"], a["k"]
     b = lambda v: round(v * k * kb)                 # noqa: E731
-    spare = panel - need(with_next, kb)
-    gap = int(min_gap + spare // 4)                 # the 4 gaps other than rows -> Next
+    vol, play, toggle = b(P_VOL), b(P_PLAY), b(P_TOGGLE)
+    spare = panel - a["fixed"] - (vol + play + toggle)
+    total_w = sum(GAP_WEIGHTS[n] for n in a["names"])
+    gap = {n: MIN_GAPS[n] + int(spare * GAP_WEIGHTS[n] / total_w) for n in a["names"]}
 
-    y = art + seek_h + times_gap + times_h + gap
-    plan = dict(k=k, kb=kb, rows=rows, seek_h=seek_h, times_gap=times_gap, times_h=times_h,
-                rows_y=y, with_next=with_next, next_size=z(P_NEXT), margin=margin,
-                vol=b(P_VOL), skip=b(P_SKIP), play=b(P_PLAY), toggle=b(P_TOGGLE))
-    y += rows_h + (min_gap if with_next else gap)
-    if with_next:
+    y = art + a["seek_h"] + a["times_gap"] + a["times_h"] + gap["times_rows"]
+    plan = dict(k=k, kb=kb, rows=a["rows"], seek_h=a["seek_h"], times_gap=a["times_gap"],
+                times_h=a["times_h"], rows_y=y, with_next=a["with_next"], next_size=z(P_NEXT),
+                margin=a["margin"], vol=vol, skip=b(P_SKIP), play=play, toggle=toggle, gaps=gap)
+    y += a["rows_h"]
+    if a["with_next"]:
+        y += gap["rows_next"]
         plan["next_y"] = y
-        y += z(P_NEXT) + gap
+        y += z(P_NEXT)
+    y += gap["next_vol"]
     plan["vol_y"] = y
-    y += plan["vol"] + gap
+    y += vol + gap["vol_play"]
     plan["play_y"] = y
-    y += plan["play"] + gap
+    y += play + gap["play_toggles"]
     plan["toggle_y"] = y
-    assert y + plan["toggle"] + margin <= H, f"portrait {H}: stack overflows its bottom margin"
+    assert y + toggle + a["margin"] <= H, f"portrait {H}: stack overflows its bottom margin"
     return plan
 
 

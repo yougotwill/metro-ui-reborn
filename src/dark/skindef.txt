@@ -61,6 +61,7 @@ skin: 2250x4000 portrait-9-16-2250x4000.txt
 skin: 2500x4000 portrait-10-16-2500x4000.txt
 skin: 2666x4000 portrait-2-3-2666x4000.txt
 skin: 3000x4000 portrait-3-4-3000x4000.txt
+skin: 2250x4332 portrait-9-17.3-2250x4332.txt
 skin: 2250x4875 portrait-9-19.5-2250x4875.txt
 skin: 2250x5000 portrait-9-20-2250x5000.txt
 skin: 2250x5250 portrait-9-21-2250x5250.txt
