@@ -1,6 +1,3 @@
-# Reference skins and scratch files (not redistributed)
-tmp/
-
 # Build output
 *.fbskin
 dist/

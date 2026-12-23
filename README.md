@@ -2,7 +2,7 @@
 
 A clean, flat **Metro-style skin for foobar2000 mobile**, in **Dark** and **Light**.
 
-Large album art, clear left-aligned track information and a simple control bar, drawn with
+Large album art, clear track information and simple controls, drawn with
 Microsoft's Fluent UI icons. Built for the current foobar2000 mobile skin format (`skin-format: 2`,
 app v1.5+) and tested on Android phones, Android TV (with the remote) and iPhone.
 
@@ -20,9 +20,9 @@ app v1.5+) and tested on Android phones, Android TV (with the remote) and iPhone
 - **Classical tracks** show *Artist · Composer*
 - **Live streams and internet radio**: the current song and artist, the station name and genre (which
   stay visible when song titles arrive), codec · bitrate, and a **● LIVE** marker in place of the seek bar
-- **Next track** preview with its cover art
+- **Next track** preview with its cover art (on screens with room for it)
 - **Volume slider and mute** in both orientations
-- **Portrait made for phones**: centred track info, a full-width volume row, and shuffle / repeat / menu
+- **Portrait made for phones**: centred track info, a volume row across the screen, and shuffle / repeat / menu
   lined up under skip back / play / skip next, all sized to fit your screen and clear of the iPhone
   home bar
 - Select the album art (tap, or OK on a TV remote) for foobar2000's full-size cover view
@@ -75,7 +75,6 @@ tools/
   build.sh               generate, lint and pack both skins into dist/
 NOTES.md                 everything learned about the skin format, the app and devices
 THIRD-PARTY-NOTICES.md   licences of bundled third-party material
-tmp/                     reference skins (git-ignored, not redistributed)
 ```
 
 ## Building

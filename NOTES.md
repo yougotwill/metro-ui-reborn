@@ -7,7 +7,7 @@ by testing on real devices (an Android phone, an Android TV and an iPhone, Dec 2
 > Legend: **[wiki]** = official Hydrogenaudio wiki (current format 2 spec),
 > **[legacy]** = old Skin Designer docs (format 1), **[viewer]** = behaviour that the
 > fb2km-skin-viewer author calibrated against real devices, **[observed]** = seen in
-> real skin files in `tmp/` or in the official 2023 skins, **[device]** = seen on a real device
+> real skin files (the original Metro UI, Reformation, and the official 2023 skins), **[device]** = seen on a real device
 > while testing Metro UI Reborn. Section 9 tracks the support status of undocumented features.
 
 ---
@@ -22,7 +22,7 @@ by testing on real devices (an Android phone, an Android TV and an iPhone, Dec 2
 | App support | All foobar2000 mobile versions | foobar2000 mobile **v1.5+** (late 2023) |
 | Extras | — | Title formatting in labels, named fonts/colours, `-phone`/`-tablet`/`-tv` subskins, more `*if` conditions, `[infosource-*]` |
 
-The original Metro UI (Dark) 1.6 (`tmp/`) is format 1. Reformation and Metro UI Reborn are format 2,
+The original Metro UI (Dark) 1.6 is format 1. Reformation and Metro UI Reborn are format 2,
 which every current app version supports.
 
 ### 1.1 Legacy `DGC` container layout [observed]
@@ -808,5 +808,6 @@ haven't seen it render or act · ❓ Untested · ❌ Unsupported = seen failing 
 - Microsoft Fluent UI System Icons (MIT, possible icon source): https://github.com/microsoft/fluentui-system-icons
 - foobar2000 title formatting reference (desktop syntax used by format 2 labels):
   https://wiki.hydrogenaudio.org/index.php?title=Foobar2000:Title_Formatting_Reference
-- Local files analysed: `Metro UI (Dark).fbskin` (v1.6, format 1) and `Reformation Dark.fbskin`
-  ("Reformation Onyx" 1.0, format 2) in `tmp/` (git-ignored).
+- Skin files analysed: `Metro UI (Dark).fbskin` (v1.6, format 1) and `Reformation Dark.fbskin`
+  ("Reformation Onyx" 1.0, format 2). Both are in the topklc/fbksin mirror above; they were used as
+  references only and are not part of this repository.
