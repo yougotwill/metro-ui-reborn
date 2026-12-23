@@ -113,8 +113,9 @@ magick -size 136x250 xc:none -fill "rgb($KNOB_FILL)" -stroke "rgb($KNOB_RING)" -
   -draw "circle 68,125 130,125" $PNG_OUT "PNG32:$OUT/seek-knob.png"
 
 # --- volume slider: same greys as the buttons and the seek track ------------
-magick -size 600x250 xc:none -fill "rgb($TRACK)"     -draw "rectangle 40,115 559,134" $PNG_OUT "PNG32:$OUT/volume-track.png"
-magick -size 600x250 xc:none -fill "rgb($ICON_REST)" -draw "rectangle 40,115 559,134" $PNG_OUT "PNG32:$OUT/volume-level.png"
+# (15 px end padding of 600, was 40: keeps the bar close to the mute button)
+magick -size 600x250 xc:none -fill "rgb($TRACK)"     -draw "rectangle 15,115 584,134" $PNG_OUT "PNG32:$OUT/volume-track.png"
+magick -size 600x250 xc:none -fill "rgb($ICON_REST)" -draw "rectangle 15,115 584,134" $PNG_OUT "PNG32:$OUT/volume-level.png"
 magick -size 136x250 xc:none -fill "rgb($ICON_REST)" -draw "rectangle 34,30 101,219"  $PNG_OUT "PNG32:$OUT/volume-knob.png"
 
 echo "rendered $(ls "$OUT"/*.png | wc -l | tr -d ' ') images into $OUT/"

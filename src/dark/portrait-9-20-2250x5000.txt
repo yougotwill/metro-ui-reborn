@@ -75,76 +75,76 @@ right
 *if radio
 
 [label]
-50,2763,2150,158
+50,2751,2150,173
 centered
 [font-np-title]%title%
 
 [label]
-50,2956,2150,121
+50,2960,2150,132
 centered
 [font-np-detail]$if(%artist%,%artist%,)
 
 [label]
-50,3112,2150,121
+50,3127,2150,132
 centered
 [font-np-detail][infosource-nowplaying-static]%title%
 
 [label]
-50,3268,2150,121
+50,3295,2150,132
 centered
 [font-np-detail][infosource-nowplaying-static]$if(%genre%,%genre%,)
 
 [label]
-50,3424,2150,121
+50,3462,2150,132
 centered
 [font-np-detail]$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,)
 
 *elseif classical
 
 [label]
-50,2763,2150,158
+50,2751,2150,173
 centered
 [font-np-title]%title%
 
 [label]
-50,2956,2150,121
+50,2960,2150,132
 centered
 [font-np-detail]$if(%artist%%composer%,$if(%artist%,%artist%$if(%composer%,  $char(183)  ,),)$if(%composer%,%composer%,),$if(%album%,%album%,$if(%__codec%%__bitrate%,$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,),)))
 
 [label]
-50,3112,2150,121
+50,3127,2150,132
 centered
 [font-np-detail]$if(%artist%%composer%,$if(%album%,%album%,$if(%__codec%%__bitrate%,$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,),)),$if(%album%,$if(%__codec%%__bitrate%,$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,),),))
 
 [label]
-50,3268,2150,121
+50,3295,2150,132
 centered
 [font-np-detail]$if(%artist%%composer%,$if(%album%,$if(%__codec%%__bitrate%,$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,),),),)
 
 *else
 
 [label]
-50,2763,2150,158
+50,2751,2150,173
 centered
 [font-np-title]%title%
 
 [label]
-50,2956,2150,121
+50,2960,2150,132
 centered
 [font-np-detail]$if(%artist%,%artist%,$if(%album%,%album%,$if(%genre%%date%,$if(%genre%,%genre%$if(%date%,  $char(183)  ,),)$if(%date%,$year(%date%),),$if(%__codec%%__bitrate%,$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,),))))
 
 [label]
-50,3112,2150,121
+50,3127,2150,132
 centered
 [font-np-detail]$if(%artist%,$if(%album%,%album%,$if(%genre%%date%,$if(%genre%,%genre%$if(%date%,  $char(183)  ,),)$if(%date%,$year(%date%),),$if(%__codec%%__bitrate%,$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,),))),$if(%album%,$if(%genre%%date%,$if(%genre%,%genre%$if(%date%,  $char(183)  ,),)$if(%date%,$year(%date%),),$if(%__codec%%__bitrate%,$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,),)),$if(%genre%%date%,$if(%__codec%%__bitrate%,$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,),),)))
 
 [label]
-50,3268,2150,121
+50,3295,2150,132
 centered
 [font-np-detail]$if(%artist%,$if(%album%,$if(%genre%%date%,$if(%genre%,%genre%$if(%date%,  $char(183)  ,),)$if(%date%,$year(%date%),),$if(%__codec%%__bitrate%,$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,),)),$if(%genre%%date%,$if(%__codec%%__bitrate%,$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,),),)),$if(%album%,$if(%genre%%date%,$if(%__codec%%__bitrate%,$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,),),),))
 
 [label]
-50,3424,2150,121
+50,3462,2150,132
 centered
 [font-np-detail]$if(%artist%,$if(%album%,$if(%genre%%date%,$if(%__codec%%__bitrate%,$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,),),),),)
 
@@ -152,7 +152,7 @@ centered
 *else
 
 [label]
-50,3028,2150,252
+50,3035,2150,275
 centered
 [font-np-muted]Not Playing
 
@@ -162,11 +162,11 @@ centered
 *if next
 
 [albumart]
-50,3630,234,234
+50,3667,234,234
 next
 
 [label]
-343,3688,1857,117
+343,3725,1857,117
 left
 Next: [font-np-next][nexttitle][font-np-muted] - [nextartist]
 
@@ -174,7 +174,7 @@ Next: [font-np-next][nexttitle][font-np-muted] - [nextartist]
 
 // ── volume: mute + slider across the width (legacy elements, see WITH_VOLUME) ──
 [button]
-50,3949,234,234
+226,3974,234,234
 mute
 volume.png
 volume-hot.png
@@ -182,14 +182,14 @@ mute.png
 mute-hot.png
 
 [volume]
-372,3949,1828,234
+483,3974,1541,234
 volume-knob.png
 volume-track.png
 volume-level.png
 
 // ── transport ──
 [button]
-393,4297,293,293
+393,4310,293,293
 skipback
 skipback.png
 skipback-hot.png
@@ -197,7 +197,7 @@ skipback.png
 skipback-hot.png
 
 [button]
-950,4268,351,351
+950,4281,351,351
 playnpause
 play.png
 play-hot.png
@@ -205,7 +205,7 @@ pause.png
 pause-hot.png
 
 [button]
-1565,4297,293,293
+1565,4310,293,293
 skipnext
 skipnext.png
 skipnext-hot.png
@@ -214,7 +214,7 @@ skipnext-hot.png
 
 // ── shuffle / repeat / menu under the transport ──
 [button]
-422,4704,234,234
+422,4705,234,234
 shuffle
 shuffle-off.png
 shuffle-hot.png
@@ -222,7 +222,7 @@ shuffle-on.png
 shuffle-hot.png
 
 [button]
-1008,4704,234,234
+1008,4705,234,234
 repeat
 repeat-off.png
 repeat-hot.png
@@ -230,7 +230,7 @@ repeat-on.png
 repeat-hot.png
 
 [button]
-1594,4704,234,234
+1594,4705,234,234
 menu
 menu.png
 menu-hot.png

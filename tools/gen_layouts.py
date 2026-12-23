@@ -102,7 +102,7 @@ LIVE = "[font-np-time]$char(9679)  LIVE"
 #   music:     title | artist          | album   | genre·year | codec·bitrate
 #   radio:     title | artist          | station | genre      | codec·bitrate
 #   classical: title | artist·composer | album   | codec·bitrate
-PORTRAIT_ROWS = [(0, 135), (165, 103), (298, 103), (431, 103), (564, 103)]
+PORTRAIT_ROWS = [(0, 148), (178, 113), (321, 113), (464, 113), (607, 113)]
 LANDSCAPE_ROWS = [(0, 150), (210, 110), (380, 110), (550, 110), (720, 110)]
 
 
@@ -242,7 +242,9 @@ PORTRAIT = PORTRAIT_SCREENS         # names used for the skindef's skin: lines
 BASE_PANEL = 1750                   # panel height of the 9:16 layout, sizes scale from it
 P_VOL, P_SKIP, P_PLAY, P_TOGGLE, P_NEXT = 200, 250, 300, 200, 200
 P_COLUMN = 500                      # centre-to-centre spacing of the button columns
-P_IDLE = 215                        # "Not Playing" (rows' font was raised ~8%)
+P_IDLE = 235                        # "Not Playing", in step with the row text
+P_VOL_SIDE = 150                    # extra side padding for the mute + volume row
+P_VOL_GAP = 20                      # mute button to slider box
 
 
 def plan_portrait(H, art):
@@ -319,9 +321,10 @@ def portrait(name, s):
     if WITH_VOLUME:
         v = q["vol"]
         L.comment("volume: mute + slider across the width (legacy elements, see WITH_VOLUME)")
-        L.button("mute", m, q["vol_y"], v, "volume", on="mute")
-        sx = m + v + z(75)
-        L.volume(sx, q["vol_y"], m + cw - sx, v)
+        vx = m + z(P_VOL_SIDE)
+        L.button("mute", vx, q["vol_y"], v, "volume", on="mute")
+        sx = vx + v + z(P_VOL_GAP)
+        L.volume(sx, q["vol_y"], m + cw - z(P_VOL_SIDE) - sx, v)
 
     # three button columns centred on the canvas
     cx = W // 2
