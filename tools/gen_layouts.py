@@ -20,6 +20,10 @@ SRC = Path(__file__).resolve().parent.parent / "src"
 # on Android, Dec 2026). On by default, as in Metro; --no-volume leaves them out.
 WITH_VOLUME = True
 
+# Device test only: --simple-seek writes the seek bar unconditionally, like the
+# original Metro (no *if seekable / LIVE branch).
+SIMPLE_SEEK = False
+
 # ── Palette (Metro UI Dark) ─────────────────────────────────────────────────
 ART_BG = "15,15,15"      # behind album art
 PANEL_BG = "25,25,25"    # control panel
@@ -106,6 +110,9 @@ def seek_area(L, x, y, w, times_y):
         L.position(x, y, w, 250)
         L.label(x, times_y, 300, 100, "left", ELAPSED)
         L.label(x + w - 300, times_y, 300, 100, "right", LENGTH)
+    if SIMPLE_SEEK:
+        bar()
+        return
     L.raw("*if playing", "*if seekable", "")
     bar()
     L.raw("*else", "")
@@ -320,13 +327,15 @@ def landscape(name, p):
 
 def main():
     import argparse
-    global SRC, WITH_VOLUME
+    global SRC, WITH_VOLUME, SIMPLE_SEEK
     ap = argparse.ArgumentParser(description="Generate Metro UI Reborn layouts")
     ap.add_argument("--out", type=Path, default=SRC, help="output folder (default: src/)")
     ap.add_argument("--no-volume", action="store_true",
                     help="leave out the legacy [volume] slider and mute button")
+    ap.add_argument("--simple-seek", action="store_true",
+                    help="device test: unconditional seek bar, no LIVE branch")
     a = ap.parse_args()
-    SRC, WITH_VOLUME = a.out.resolve(), not a.no_volume
+    SRC, WITH_VOLUME, SIMPLE_SEEK = a.out.resolve(), not a.no_volume, a.simple_seek
     for name, p in PORTRAIT.items():
         portrait(name, p)
     for name, p in LANDSCAPE.items():

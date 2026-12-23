@@ -40,7 +40,9 @@ case "${1:-}" in
     # cover full-size") in our skin when it can in the Black skin?
     # H = no 'skin-format: 2' line (legacy format, like the original Metro)
     # I = every *if block removed (no text, no seek bar): are conditionals to blame?
+    # J = full skin, but the seek bar is unconditional like the original Metro
     # K = I without the volume slider and mute button below the art
+    #     (unneeded since the original Metro, with the same volume controls, works)
     rm -rf dist/test
     python3 tools/gen_layouts.py > /dev/null
     stage "Metro Reborn TEST H (no skin-format)"
@@ -49,6 +51,8 @@ case "${1:-}" in
     stage "Metro Reborn TEST I (no conditionals)"
     python3 tools/strip_layout.py "$STAGE" --no-conditionals
     finish "dist/test/Metro Reborn TEST I.fbskin"
+    stage "Metro Reborn TEST J (plain seek bar)" --simple-seek
+    finish "dist/test/Metro Reborn TEST J.fbskin"
     stage "Metro Reborn TEST K (no conditionals, no volume)"
     python3 tools/strip_layout.py "$STAGE" --no-conditionals --drop volume --drop-button mute
     finish "dist/test/Metro Reborn TEST K.fbskin"
