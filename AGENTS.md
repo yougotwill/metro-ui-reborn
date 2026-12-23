@@ -128,7 +128,9 @@ Details and evidence are in NOTES.md (sections 3, 4.1 and 9). The ones that bite
 ## Git and releases
 
 - **Conventional Commits are required** (https://www.conventionalcommits.org), enforced by
-  `.githooks/commit-msg`. Enable it once per clone with `git config core.hooksPath .githooks`.
+  `.githooks/commit-msg` locally (enable it once per clone with `git config core.hooksPath .githooks`)
+  and by the *Commit messages* GitHub Action (`.github/workflows/commit-messages.yml`), which runs the
+  same script on every pull request and on new commits pushed to `main`.
   - Subject: `<type>[(scope)][!]: <description>`, at most 72 characters, imperative and lower-case
     after the colon. The body explains the why.
   - Types: `feat` (new UI or behaviour), `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`
