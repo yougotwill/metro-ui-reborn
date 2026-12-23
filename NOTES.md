@@ -434,7 +434,8 @@ Sixteen layouts:
   |---|---|---|
   | 9:17.3 (iPhone app area) | ✅ | 200 / 200 / 240 |
   | 19.5:9 | ✅ | 265 / 265 / 318 |
-  | 20:9 / 21:9 | ✅ | 293–302 / 351–362 play |
+  | 20:9 | ✅ | 293 / 293 / 351 |
+  | 21:9 | ✅ | 302 / 302 / 362 |
   | 9:16, 10:16, 2:3, 3:4 | — | 175 / 175 / 210 |
 
   The two button rows, not the text size, decide whether "Next:" fits: the short portraits are about
