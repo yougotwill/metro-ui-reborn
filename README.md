@@ -9,6 +9,15 @@ app v1.5+) and tested on Android phones, Android TV (with the remote) and iPhone
 > **Status:** v1.2, tested on Android phones, Android TV and iPhone. New: a redesigned portrait layout, an iPhone-shaped
 > layout, and a TV layout with larger text.
 
+<p align="center">
+  <img src="docs/screenshots/portrait-dark.png" alt="Metro UI Reborn (Dark), portrait" height="420">
+  &nbsp;
+  <img src="docs/screenshots/landscape-dark.png" alt="Metro UI Reborn (Dark), landscape" height="236">
+</p>
+<p align="center"><sub>Dark skin, portrait (19.5:9) and landscape (16:9). Rendered with
+<code>tools/preview.py</code> using placeholder album art; the app's text and art scaling may differ
+slightly.</sub></p>
+
 ## Features
 
 - **Dark and Light skins**: install either or both and switch on the *Choose skin* page
@@ -73,6 +82,7 @@ tools/
   preview.py             rough PNG preview of a layout (uses Roboto if installed)
   pack.py                pack a folder into a .fbskin (stored zip)
   build.sh               generate, lint and pack both skins into dist/
+docs/screenshots/        README screenshots (rendered with tools/preview.py)
 NOTES.md                 everything learned about the skin format, the app and devices
 THIRD-PARTY-NOTICES.md   licences of bundled third-party material
 ```
