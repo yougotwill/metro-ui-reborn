@@ -3,7 +3,6 @@
 #
 #   tools/build.sh                 regenerate layouts, lint, pack
 #   tools/build.sh --render        re-render PNGs from assets/fluent first (needs ImageMagick)
-#   tools/build.sh --tests         build device-test variants into dist/test/ (see below)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -33,15 +32,6 @@ finish() {
 case "${1:-}" in
   --render)
     tools/render_assets.sh ;;
-  --tests)
-    # Device-test variants. Each has its own name in the skin list; a skin that
-    # fails to load silently falls back to the Black skin.
-    # G = full skin plus the legacy [volume] slider and mute button (not in the
-    # format 2 spec) to find out whether the app still supports them.
-    rm -rf dist/test
-    stage "Metro Reborn TEST G (volume)" --with-volume
-    finish "dist/test/Metro Reborn TEST G.fbskin"
-    exit 0 ;;
 esac
 
 python3 tools/gen_layouts.py

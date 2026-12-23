@@ -20,7 +20,8 @@ ELEMENTS = {
     "[label]": 3, "[position]": 4, "[volume]": 4, "[button]": 6,
 }
 BUTTON_ACTIONS = {"playnpause", "play", "pause", "stop", "skipnext", "skipback", "menu",
-                  "repeat", "shuffle", "onetrack", "stopaftercurrent", "mute"}
+                  "repeat", "shuffle", "onetrack", "stopaftercurrent",
+                  "mute"}  # mute: legacy, undocumented for format 2 but works (device-tested)
 CONDITIONS = {"playing", "paused", "next", "classical", "radio", "seekable"}
 BUILTIN_FONTS = {"font-title", "font-artist", "font-album", "font-generic"}  # -> *font fallback
 IMG = re.compile(r"\.(png|webp|jpe?g)$", re.I)
@@ -199,14 +200,10 @@ class Lint:
                 box(n + 1, p[0])
                 for img in p[1:]:
                     self.image(where, img)
-                if line == "[volume]":
-                    self.warn(where, "[volume] is a legacy element; verify on a device")
             elif line == "[button]":
                 box(n + 1, p[0])
                 if p[1] not in BUTTON_ACTIONS:
                     self.err(where, f"unknown button action '{p[1]}'")
-                elif p[1] == "mute":
-                    self.warn(where, "'mute' is a legacy action; verify on a device")
                 for img in p[2:]:
                     self.image(where, img)
             i += 1 + count

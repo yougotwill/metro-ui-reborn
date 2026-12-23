@@ -7,7 +7,7 @@ foobar2000 mobile skin format (`skin-format: 2`, app v1.5+). It keeps the origin
 the portrait and landscape layouts, and adds support for modern screen sizes and better
 information for internet radio and live streams.
 
-> **Status:** v1.0 port done (format 2, Metro's original 8 layouts). Not yet tested on a device.
+> **Status:** v1.0 port done (format 2, Metro's original 8 layouts), tested on Android. Live-stream support is next.
 
 ## Goals
 

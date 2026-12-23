@@ -16,9 +16,9 @@ from pathlib import Path
 SRC = Path(__file__).resolve().parent.parent / "src"
 
 # [volume] and the 'mute' button come from the legacy format 1 designer and are
-# not in the format 2 spec. Off by default; --with-volume adds them back so we
-# can test whether the app still accepts them.
-WITH_VOLUME = False
+# not in the format 2 wiki spec, but both work in format 2 skins (device-tested
+# on Android, Dec 2026). On by default, as in Metro; --no-volume leaves them out.
+WITH_VOLUME = True
 
 # ── Palette (Metro UI Dark) ─────────────────────────────────────────────────
 ART_BG = "15,15,15"      # behind album art
@@ -259,7 +259,7 @@ def landscape(name, p):
     L.label(bx + bw - 300, top + 200, 300, 100, "right", LENGTH)
 
     if WITH_VOLUME:
-        L.comment("volume (legacy elements, see WITH_VOLUME)")
+        L.comment("volume: legacy elements, see WITH_VOLUME")
         L.button("mute", bx, cy, 200, "volume", on="mute")
         L.volume(bx + 275, cy, p["vol_w"], 200)
 
@@ -281,10 +281,10 @@ def main():
     global SRC, WITH_VOLUME
     ap = argparse.ArgumentParser(description="Generate Metro UI Reborn layouts")
     ap.add_argument("--out", type=Path, default=SRC, help="output folder (default: src/)")
-    ap.add_argument("--with-volume", action="store_true",
-                    help="add the legacy [volume] slider and mute button to landscape")
+    ap.add_argument("--no-volume", action="store_true",
+                    help="leave out the legacy [volume] slider and mute button")
     a = ap.parse_args()
-    SRC, WITH_VOLUME = a.out.resolve(), a.with_volume
+    SRC, WITH_VOLUME = a.out.resolve(), not a.no_volume
     for name, p in PORTRAIT.items():
         portrait(name, p)
     for name, p in LANDSCAPE.items():

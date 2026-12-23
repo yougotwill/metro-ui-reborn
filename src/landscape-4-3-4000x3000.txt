@@ -104,6 +104,21 @@ left
 right
 [length]
 
+// ── volume: legacy elements, see WITH_VOLUME ──
+[button]
+75,2525,200,200
+mute
+volume.png
+volume-hot.png
+mute.png
+mute-hot.png
+
+[volume]
+350,2525,600,200
+volume-knob.png
+volume-track.png
+volume-level.png
+
 // ── transport ──
 [button]
 1350,2475,300,300

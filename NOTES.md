@@ -213,7 +213,8 @@ x,y,w,h
 <image2-hot>     state 2, pressed
 ```
 - Actions [wiki]: `playnpause play pause stop skipnext skipback menu repeat shuffle onetrack stopaftercurrent`.
-  Legacy also had `mute`.
+  Legacy also had `mute`. It isn't in the format 2 wiki but **works** in format 2 skins
+  (device-tested on Android, Dec 2026). See 4.1.
 - State 2 is the alternate image. For `playnpause` it is the *pause* glyph shown while playing.
   For toggles (`shuffle`, `repeat`), observed skins put **off** in images 1–2 and **on** in images 3–4.
   Metro used `shuffle.png` (dim) / `shuffle_white*.png` (lit). Reformation inverts the file naming (`-dis` then `-off`), so verify on a device.
@@ -235,8 +236,9 @@ Keep the box finger-height and use transparent padding in the PNGs to make the b
 (legacy tip). Metro uses a 136×250 knob and a 2150×250 bar.
 
 #### `[volume]` (legacy) — volume slider
-Same 3 images as `[position]`. Metro 1.6 uses it in landscape. It isn't in the format 2 wiki; the
-viewer still renders it. **Unverified in the 2.x app; test before relying on it.**
+Same 3 images as `[position]`. Metro 1.6 uses it in landscape. It isn't in the format 2 wiki, but
+**it works in format 2 skins on Android** (device-tested Dec 2026: the slider renders and changes
+the volume). The fb2km-skin-viewer also renders it.
 
 #### `[frame]`, `[line]` (legacy)
 ```
@@ -323,15 +325,23 @@ like tags.
   `tools/lint.py` now rejects any other PNG format.
 - **A skin that fails to load gives no error.** The app just shows the built-in Black skin, so
   feedback can be about the wrong skin. Give test builds distinct `name:` values and bisect with
-  several packages per device session (`tools/build.sh --tests`).
+  several packages per device session. `tools/build.sh` had a `--tests` target for this; see its git
+  history.
 - **Missing tags print `?`.** A bare `%album%` shows `?` when the tag is missing, and `$year()` of a
   missing `%date%` shows `0000` (seen as `?0000` for `%genre%$year(%date%)`). Wrap optional
   fields: `$if(%album%,%album%,)`. `[...]` sections aren't an option because the skin reads
   brackets as its own tags. `%title%` falls back to the file name. `tools/lint.py` warns on
   unguarded fields.
-- Not yet verified: whether the legacy `[volume]` element and `mute` action still work in format 2
-  (test build G). Extra non-skin files such as `LICENSE.txt` were never isolated, because the PNG
-  problem masked every test. The release package leaves them out.
+- **The legacy `[volume]` slider works** in format 2 even though the wiki doesn't document it
+  (test build G loaded, and the slider rendered and worked).
+- **The legacy `mute` button also works** in the same test: the speaker icon left of the slider
+  toggles mute, with image 3/4 (muted speaker) as its second state.
+- Extra non-skin files such as `LICENSE.txt` were never isolated, because the PNG problem masked every
+  test. The release package leaves them out.
+- **Live streams with the music layout:** the station name and genre (from the stream headers) show
+  first. When the stream sends a now-playing `Artist - Title`, `%title%`/`%artist%` switch to it and
+  the station name and genre disappear. That's expected. Keeping the station name needs
+  `[infosource-nowplaying-static]` (step 2).
 
 ## 5. Metro UI (Dark) 1.6 — anatomy of the v1 skin
 
