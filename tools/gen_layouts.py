@@ -275,22 +275,22 @@ LANDSCAPE = {
     "landscape-16-9-4000x2250.txt": dict(
         H=2250, top=1450, art=(200, 100, 1250), col=1650, cw=2150, rows_y=225,
         idle_y=475, next_y=1150, next_w=1900,
-        bar=(200, 3600), ctl_y=1850, vol_w=550,
+        bar=(200, 3600), ctl_y=1900, vol_w=550,
         skipback=1350, play=1825, skipnext=2350),
     "landscape-16-10-4000x2500.txt": dict(
         H=2500, top=1700, art=(75, 75, 1550), col=1700, cw=2225, rows_y=225,
         idle_y=400, next_y=1350, next_w=1975,
-        bar=(75, 3850), ctl_y=2125, vol_w=600,
+        bar=(75, 3850), ctl_y=2175, vol_w=600,
         skipback=1300, play=1825, skipnext=2400),
     "landscape-3-2-4000x2666.txt": dict(
         H=2666, top=1800, art=(75, 75, 1650), col=1800, cw=2125, rows_y=265,
         idle_y=490, next_y=1450, next_w=1875,
-        bar=(75, 3850), ctl_y=2250, vol_w=600,
+        bar=(75, 3850), ctl_y=2300, vol_w=600,
         skipback=1300, play=1825, skipnext=2400),
     "landscape-4-3-4000x3000.txt": dict(
         H=3000, top=2000, art=(75, 125, 1750), col=1900, cw=2025, rows_y=375,
         idle_y=525, next_y=1525, next_w=1775,
-        bar=(75, 3850), ctl_y=2525, vol_w=600,
+        bar=(75, 3850), ctl_y=2575, vol_w=600,
         skipback=1350, play=1825, skipnext=2350),
 }
 
@@ -319,6 +319,9 @@ def landscape(name, p):
     L.comment("control panel + seek bar")
     L.rect(PANEL_BG, 0, top, W, H - top)
     seek_area(L, bx, top, bw)
+    times_bottom = top + SEEK_H + TIMES_GAP + 100
+    assert cy - times_bottom >= 80, f"{name}: controls too close to the times ({cy - times_bottom})"
+    assert cy + 275 <= H, f"{name}: play button runs off the bottom"
 
     if WITH_VOLUME:
         L.comment("volume: legacy elements, see WITH_VOLUME")
