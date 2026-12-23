@@ -36,13 +36,22 @@ case "${1:-}" in
   --tests)
     # Device-test variants, each with its own name in the skin list (a skin that
     # fails to load silently falls back to the Black skin).
-    # H = no 'skin-format: 2' line: does the app enable tap-to-fullscreen art
-    #     only for legacy (format 1) skins like the original Metro UI?
+    # Question: why can't the TV remote select the album art (OK -> "Show front
+    # cover full-size") in our skin when it can in the Black skin?
+    # H = no 'skin-format: 2' line (legacy format, like the original Metro)
+    # I = every *if block removed (no text, no seek bar): are conditionals to blame?
+    # K = I without the volume slider and mute button below the art
     rm -rf dist/test
     python3 tools/gen_layouts.py > /dev/null
     stage "Metro Reborn TEST H (no skin-format)"
     sed -i.bak '/^skin-format: /d' "$STAGE/skindef.txt" && rm "$STAGE/skindef.txt.bak"
     finish "dist/test/Metro Reborn TEST H.fbskin"
+    stage "Metro Reborn TEST I (no conditionals)"
+    python3 tools/strip_layout.py "$STAGE" --no-conditionals
+    finish "dist/test/Metro Reborn TEST I.fbskin"
+    stage "Metro Reborn TEST K (no conditionals, no volume)"
+    python3 tools/strip_layout.py "$STAGE" --no-conditionals --drop volume --drop-button mute
+    finish "dist/test/Metro Reborn TEST K.fbskin"
     exit 0 ;;
 esac
 
