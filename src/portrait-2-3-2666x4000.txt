@@ -109,7 +109,7 @@ left,noreducesize
 [label]
 208,2785,2250,125
 left
-[font-np-detail]$if(%artist%,%artist%,)
+[font-np-detail]$if(%artist%,%artist%$if(%composer%,  $char(183)  ,),)$if(%composer%,%composer%,)
 
 [label]
 208,2935,2250,105
@@ -118,11 +118,6 @@ left
 
 [label]
 208,3065,2250,95
-left
-[font-np-detail]$if(%composer%,%composer%,)
-
-[label]
-208,3175,2250,95
 left
 [font-np-detail]$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,)
 

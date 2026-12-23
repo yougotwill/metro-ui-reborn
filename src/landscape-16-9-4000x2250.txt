@@ -47,7 +47,7 @@ left,noreducesize
 [label]
 1650,380,2150,150
 left
-[font-np-detail]$if(%artist%,%artist%,)
+[font-np-detail]$if(%artist%,%artist%$if(%composer%,  $char(183)  ,),)$if(%composer%,%composer%,)
 
 [label]
 1650,560,2150,125
@@ -56,11 +56,6 @@ left
 
 [label]
 1650,715,2150,110
-left
-[font-np-detail]$if(%composer%,%composer%,)
-
-[label]
-1650,855,2150,110
 left
 [font-np-detail]$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,)
 

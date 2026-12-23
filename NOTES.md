@@ -392,9 +392,11 @@ This is a useful reference for the v2 direction. It's closer to the Windows Phon
 ### 5.1 Metro UI Reborn changes from the original layout (Dec 2026)
 
 Requested after testing on an Android TV (which uses the landscape 16:9 layout):
-- Track text is **left-aligned** (Metro UI 2.0 style) in five fixed rows: title · artist · album /
-  station · genre·year / composer / station genre · codec·bitrate. Positions come from
-  `PORTRAIT_ROWS` / `LANDSCAPE_ROWS` in `tools/gen_layouts.py`.
+- Track text is **left-aligned** (Metro UI 2.0 style) in fixed rows from `PORTRAIT_ROWS` /
+  `LANDSCAPE_ROWS` in `tools/gen_layouts.py`:
+  - music: title · artist · *album* · genre·year · codec·bitrate
+  - radio: title · artist · *station* · genre · codec·bitrate
+  - classical: title · artist·composer · *album* · codec·bitrate
 - Title stays 235 grey and uses `left,noreducesize`, so it keeps one size (long titles end in `..`
   instead of shrinking). Other rows are one grey (150), with album/station in italic.
 - The bottom row shows file details (codec · bitrate) for every track, like the Black skin.

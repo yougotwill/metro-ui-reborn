@@ -40,7 +40,9 @@ DOT = "  $char(183)  "     # " · " separator, via $char like Reformation's $cha
 TITLE = "[font-np-title]%title%"
 ARTIST = "[font-np-detail]" + opt("artist")
 ALBUM = "[font-np-detail-i]" + opt("album")
-COMPOSER = "[font-np-detail]" + opt("composer")
+# classical: "Artist · Composer" (separator only when both exist)
+ARTIST_COMPOSER = ("[font-np-detail]$if(%artist%,%artist%$if(%composer%," + DOT + ",),)"
+                   "$if(%composer%,%composer%,)")
 GENRE_YEAR = ("[font-np-detail]$if(%genre%,%genre%$if(%date%," + DOT + ",),)"
               "$if(%date%,$year(%date%),)")
 # file details, like the Black skin's "[codeclong] [bitrate]" row
@@ -64,8 +66,10 @@ LIVE = "[font-np-time]$char(9679)  LIVE"
 # shows a long station name or a short song title; too-long text gets "..".
 TITLE_FLAGS = "left,noreducesize"
 
-# Five track rows as (y offset, height) from each layout's rows_y.
-#   1 title | 2 artist | 3 album / station | 4 genre·year / composer / genre | 5 codec·bitrate
+# Track rows as (y offset, height) from each layout's rows_y:
+#   music:     title | artist          | album   | genre·year | codec·bitrate
+#   radio:     title | artist          | station | genre      | codec·bitrate
+#   classical: title | artist·composer | album   | codec·bitrate
 PORTRAIT_ROWS = [(0, 180), (210, 125), (360, 105), (490, 95), (600, 95)]
 LANDSCAPE_ROWS = [(0, 200), (230, 150), (410, 125), (565, 110), (705, 110)]
 
@@ -91,17 +95,17 @@ def seek_area(L, x, y, w, times_y):
 
 
 def track_info(L, x, w, y0, rows, idle_y):
-    """The five left-aligned track rows; only row 3/4 content differs per branch."""
-    def five(row3, row4):
-        for i, content in enumerate([TITLE, ARTIST, row3, row4, FORMAT]):
+    """Left-aligned track rows, filled top-down from `rows`."""
+    def stack(*contents):
+        for i, content in enumerate(contents):
             dy, h = rows[i]
             L.label(x, y0 + dy, w, h, TITLE_FLAGS if i == 0 else "left", content)
     L.raw("*if playing", "*if radio", "")
-    five(STATION, STATION_GENRE)
+    stack(TITLE, ARTIST, STATION, STATION_GENRE, FORMAT)
     L.raw("*elseif classical", "")
-    five(ALBUM, COMPOSER)
+    stack(TITLE, ARTIST_COMPOSER, ALBUM, FORMAT)
     L.raw("*else", "")
-    five(ALBUM, GENRE_YEAR)
+    stack(TITLE, ARTIST, ALBUM, GENRE_YEAR, FORMAT)
     L.raw("*end", "*else", "")
     L.label(x, idle_y, w, 200, "left", NOT_PLAYING)
     L.raw("*end", "")
