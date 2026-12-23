@@ -477,8 +477,9 @@ Source: https://github.com/microsoft/fluentui-system-icons (MIT, © Microsoft). 
   Render with `magick -background none -density N in.svg -resize 500x500 out.png` after replacing
   `fill="#212121"` with the colour we want.
 - **Decided in the v1.0 port:** every state uses the **Regular** glyph, with Metro's own state rules:
-  resting = grey 204, pressed = white and slightly smaller, toggle on = white on a slate (146,152,158)
-  tile. Glyph sizes are tuned in `tools/render_assets.sh` to match Metro's visual size. (`CD` only exists
+  resting = grey 204, pressed = white and slightly smaller, toggle on = white on a dark slate
+  (64,67,71) tile; the no-art tile uses the same dark slate (Metro's lighter slate 146,152,158 is
+  kept for the volume slider). Glyph sizes are tuned in `tools/render_assets.sh` to match Metro's visual size. (`CD` only exists
   at 16 px, so no-art uses `Music Note 2`.)
 
 | Metro slot | Fluent icon (24 regular) |

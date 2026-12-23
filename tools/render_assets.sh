@@ -5,7 +5,7 @@
 # Palette and state rules follow Metro UI (Dark) 1.6 by BkunS:
 #   resting icon  = grey 204, 60% of the canvas
 #   pressed (hot) = white, 48% of the canvas (shrinks slightly, Metro-style)
-#   toggle on     = white icon on a slate tile (146,152,158)
+#   toggle on     = white icon on a dark slate tile (64,67,71)
 #
 # Requires ImageMagick 7 (`magick`).
 set -euo pipefail
@@ -19,7 +19,8 @@ trap 'rm -rf "$TMP"' EXIT
 
 REST="204,204,204"
 HOT="255,255,255"
-SLATE="146,152,158"
+SLATE="146,152,158"   # Metro accent: volume slider knob and level
+TILE="64,67,71"       # darker slate: no-art tile and toggle-on tiles
 LIST="255,255,255"
 
 # icon <fluent-snake-name> <out.png> <canvas px> <glyph px> <R,G,B> [tile R,G,B]
@@ -49,7 +50,7 @@ button() {
 toggle() {
   icon "$1" "$2-off.png" 400 340 "$REST"
   icon "$1" "$2-hot.png" 400 280 "$HOT"
-  icon "$1" "$2-on.png"  400 320 "$HOT" "$SLATE"
+  icon "$1" "$2-on.png"  400 320 "$HOT" "$TILE"
 }
 
 # Every PNG must be 8-bit RGBA (colour type 6) with no ancillary chunks, like
@@ -100,8 +101,8 @@ L calendar           folder-year.png
 L server             folder-upnp.png
 L arrow_shuffle      folder-shuffle.png
 
-# --- default album art: white glyph on a slate tile -------------------------
-icon music_note_2 noart.png 1400 700 "$HOT" "$SLATE"
+# --- default album art: white glyph on a dark slate tile --------------------
+icon music_note_2 noart.png 1400 700 "$HOT" "$TILE"
 
 # --- seek bar (Metro: 20px line, grey track, white progress, ring knob) -----
 magick -size 2000x250 xc:none -fill "rgb(153,153,153)" -draw "rectangle 0,115 1999,134" $PNG_OUT "PNG32:$OUT/seek-track.png"
