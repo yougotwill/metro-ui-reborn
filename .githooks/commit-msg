@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Enforce Conventional Commits (https://www.conventionalcommits.org) on the subject line:
+#
+#   <type>[(scope)][!]: <description>
+#
+# Enable once per clone:  git config core.hooksPath .githooks
+set -euo pipefail
+
+msg_file=$1
+# first line that is not a comment or blank
+subject=$(grep -v '^#' "$msg_file" | sed '/^[[:space:]]*$/d' | head -n 1 || true)
+
+# messages git writes itself
+case "$subject" in
+  "Merge "* | "Revert \""* | "fixup! "* | "squash! "* | "amend! "*) exit 0 ;;
+esac
+
+types='feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert'
+pattern="^($types)(\([a-z0-9][a-z0-9./-]*\))?!?: [^ ].*"
+
+if ! [[ $subject =~ $pattern ]]; then
+  cat >&2 <<EOF
+commit-msg: subject must follow Conventional Commits:
+
+    <type>[(scope)][!]: <description>
+
+  types:  ${types//|/, }
+  scopes: layout, portrait, landscape, tv, palette, icons, render, lint, preview,
+          screenshots, build, release, readme, notes, agents (optional)
+  e.g.    feat(portrait): add volume row above the transport
+          fix(lint): compare image names case-sensitively
+          docs(notes): record iOS drawing-area findings
+
+  got:    $subject
+EOF
+  exit 1
+fi
+
+if (( ${#subject} > 72 )); then
+  echo "commit-msg: subject is ${#subject} characters; keep it to 72 or fewer." >&2
+  echo "  got: $subject" >&2
+  exit 1
+fi

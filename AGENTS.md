@@ -127,8 +127,20 @@ Details and evidence are in NOTES.md (sections 3, 4.1 and 9). The ones that bite
 
 ## Git and releases
 
-- Commit in small, descriptive commits (a summary line, then the why). Don't commit `dist/` or built
-  `.fbskin` files. Push only when the owner asks.
+- **Conventional Commits are required** (https://www.conventionalcommits.org), enforced by
+  `.githooks/commit-msg`. Enable it once per clone with `git config core.hooksPath .githooks`.
+  - Subject: `<type>[(scope)][!]: <description>`, at most 72 characters, imperative and lower-case
+    after the colon. The body explains the why.
+  - Types: `feat` (new UI or behaviour), `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`
+    (build scripts, packaging), `ci`, `chore`, `revert`. Use `!` (e.g. `feat(tv)!:`) for changes that
+    break existing installs.
+  - Scopes (optional): `layout`, `portrait`, `landscape`, `tv`, `palette`, `icons`, `render`, `lint`,
+    `preview`, `screenshots`, `build`, `release`, `readme`, `notes`, `agents`.
+  - Examples: `feat(portrait): add volume row above the transport`,
+    `fix(lint): compare image names case-sensitively`, `docs(notes): record iOS drawing-area findings`.
+  - Commits before this rule (up to and including v1.2) use plain summaries; don't rewrite history.
+- Keep commits small and focused. Don't commit `dist/` or built `.fbskin` files. Push only when the
+  owner asks.
 - **Release** (owner's go-ahead required):
   1. Bump `VERSION` in `tools/gen_layouts.py` and the README status line.
   2. `rm -rf dist build && tools/build.sh --render`, then confirm `git status` is clean (the build must

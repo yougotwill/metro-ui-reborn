@@ -138,6 +138,10 @@ python3 tools/preview.py src/dark/landscape-16-9-4000x2250.txt --radio
 
 (On Windows, use `python` instead of `python3`.)
 
+Commits follow [Conventional Commits](https://www.conventionalcommits.org) (for example
+`feat(portrait): …` or `fix(lint): …`). Enable the checking hook once per clone with
+`git config core.hooksPath .githooks`. See [AGENTS.md](AGENTS.md) for types and scopes.
+
 For an accurate render use [fb2km-skin-viewer](https://github.com/JiayuYangX/fb2km-skin-viewer)
 (Windows) or a real device. See [NOTES.md](NOTES.md) for the full format reference and testing notes.
 
