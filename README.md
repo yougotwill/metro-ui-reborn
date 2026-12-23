@@ -49,7 +49,9 @@ for your device type. You don't need to set anything.
 
 ## Installing
 
-1. Download `Metro UI Reborn (Dark).fbskin` and/or `Metro UI Reborn (Light).fbskin`.
+1. Download `Metro-UI-Reborn-Dark-<version>.fbskin` and/or `Metro-UI-Reborn-Light-<version>.fbskin` from the
+   [latest release](https://github.com/yougotwill/metro-ui-reborn/releases/latest). In the app they
+   appear as *Metro UI Reborn (Dark)* and *(Light)*.
 2. Load it in foobar2000 mobile:
    - **Android / Android TV:** put the file anywhere on device storage. The *Choose skin* page scans
      for `.fbskin` files.
