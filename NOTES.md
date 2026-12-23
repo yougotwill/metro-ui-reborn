@@ -141,7 +141,7 @@ skin: WWWxHHH[-phone|-tablet|-tv] filename.txt
   area seems to exclude the status bar and the home-indicator bar (390×763 pt ≈ 0.511 instead of
   390×844 ≈ 0.462). The closest canvas is then scaled to that area, apparently unevenly. Our 19.5:9
   canvas came out squashed about 10% vertically: square shuffle/repeat tiles looked flattened in
-  portrait [device, iOS Dec 2026, diagnosis being confirmed]. Reformation's "notHSB" canvases
+  portrait [device, iOS Dec 2026: confirmed, since adding a matching canvas fixed it]. Reformation's "notHSB" canvases
   (1125×1930, 1125×2166) exist for exactly this. Metro UI Reborn adds 2250×4332 (= 1125×2166).
 - Canvas sizes are free: only the **ratio** matters for selection, and the size sets the coordinate
   units. Keeping one dimension fixed across related layouts (portrait width 2250, landscape height
@@ -402,11 +402,10 @@ Fifteen layouts:
     even gaps. (An earlier version derived tall portraits from 9:16 with gaps × f and sizes × √f.)
   - Landscape keeps the height. Horizontal positions and stretchable widths (rows, seek bar, volume
     slider) scale with the width. The art and buttons keep their size, centred where 16:9 puts them.
-- **Android TV:** `landscape-16-9-tv-4000x2250.txt`, declared `4000x2250-tv`. Text, "Next:" and the times
-  are 1.4× larger and row spacing 1.15×. Positions are computed to fit: "Next:" ends 20 above the
-  control bar and the rows 40 above "Next:". The controls sit lower to clear the larger times.
-  **Android TV does pick `-tv` subskins** (device-tested with a marker); the first 1.2× version was
-  just too subtle to see from a sofa.
+- **Android TV:** `landscape-16-9-tv-4000x2250.txt`, declared `4000x2250-tv`. Track rows and "Next:"
+  are 1.2× larger, with 1.1× row spacing. The times and "● LIVE" are 1.4×, and the controls sit lower to
+  clear them. **Android TV does pick `-tv` subskins** (device-tested with a marker). 1.4× rows were
+  tried and looked too big; 1.4× times and LIVE read well.
 
 - **Landscape:** album art on the left. Track rows and the "Next:" row on the right. A full-width
   control bar along the bottom: the seek bar, elapsed/length below it, then mute + volume slider (left),
@@ -461,8 +460,11 @@ the build. The rules apply to derived and TV layouts too.
 - **Portrait gaps** (`MIN_GAPS` + `GAP_WEIGHTS`): at least 60 between "Next:" and the volume row (so it
   doesn't crowd "Next:"), 10 between the volume row and the transport (the buttons sit with the
   slider), 25 elsewhere. Spare height is shared by weight, mostly to "Next:" → volume.
-- **Fitting order:** full size → keep "Next:" with buttons down to 85% → the same at base size → drop
-  "Next:" with buttons down to 70%.
+- **Fitting order:** full size → keep "Next:" with buttons down to 80% → the same at base size → drop
+  "Next:" with buttons down to 70%. Without "Next:", the gap above the volume row drops to 25 (its 60
+  minimum only exists to keep it off "Next:").
+- **Portrait buttons:** shuffle, repeat and menu are the same size as skip back / skip next (play is
+  larger). Their icons fill more of their box than the transport icons, a tuning made for landscape.
 - The volume bar images have 15 px of end padding (of 600), and the mute button sits 20 units from the
   slider box, so the bar visibly starts right after the speaker icon.
 
@@ -715,7 +717,7 @@ haven't seen it render or act · ❓ Untested · ❌ Unsupported = seen failing 
 | `//` comments in `skindef.txt` | ❓ | No known skin uses them. We avoid them |
 | UTF-8 text files | ✅ | Ours and Reformation (UTF-8) load. The official skins use UTF-16LE + BOM, also fine |
 | Canvas sizes other than 4000 on the long side | ⚠️ | Reformation uses 1125-wide canvases and loads; Metro UI Reborn's 19.5:9–21:9 layouts use 4875–5250. Not yet seen on a tall phone |
-| `-tv` subskin chosen on Android TV | ✅ | Android TV, Dec 2026: TEST TV's `-tv` layout showed its "TV LAYOUT" marker. A 1.2× text increase was too subtle to notice, so it's now 1.4× |
+| `-tv` subskin chosen on Android TV | ✅ | Android TV, Dec 2026: TEST TV's `-tv` layout showed its "TV LAYOUT" marker |
 | PNG formats other than 8-bit RGBA | ❌ | 16-bit / greyscale / 4-bit PNGs made the whole skin fall back to Black (section 4.1) |
 | Extra non-skin files in the zip (`LICENSE.txt`) | ❓ | Never isolated (masked by the PNG problem) |
 

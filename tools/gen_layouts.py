@@ -243,7 +243,8 @@ PORTRAIT_SCREENS = {
 PORTRAIT = PORTRAIT_SCREENS         # names used for the skindef's skin: lines
 
 BASE_PANEL = 1750                   # panel height of the 9:16 layout, sizes scale from it
-P_VOL, P_SKIP, P_PLAY, P_TOGGLE, P_NEXT = 200, 250, 300, 200, 200
+P_VOL, P_SKIP, P_PLAY, P_NEXT = 200, 250, 300, 200
+P_TOGGLE = P_SKIP                   # shuffle / repeat / menu match the skip buttons
 P_COLUMN = 500                      # centre-to-centre spacing of the button columns
 P_IDLE = 235                        # "Not Playing", in step with the row text
 P_VOL_SIDE = 150                    # extra side padding for the mute + volume row
@@ -263,7 +264,7 @@ GAP_WEIGHTS = {"times_rows": 1.0, "rows_next": 0.0, "next_vol": 2.0,
                "vol_play": 0.5, "play_toggles": 1.0}
 # Minimum per gap (spare height is added on top by GAP_WEIGHTS)
 MIN_GAPS = {"times_rows": 25, "rows_next": 25, "next_vol": 60, "vol_play": 10, "play_toggles": 25}
-KEEP_NEXT_MIN = 0.85                # shrink buttons to this before dropping "Next:"
+KEEP_NEXT_MIN = 0.80                # shrink buttons to this before dropping "Next:"
 
 
 def plan_portrait(H, art, W=2250):
@@ -283,12 +284,14 @@ def plan_portrait(H, art, W=2250):
         margin = margin_home if margin_home is not None else z(50)
         names = ["times_rows", "rows_next", "next_vol", "vol_play", "play_toggles"] if with_next \
             else ["times_rows", "next_vol", "vol_play", "play_toggles"]   # next_vol = rows -> volume
+        # the 60 above the volume row keeps it off "Next:"; without Next, 25 will do
+        mins = dict(MIN_GAPS, next_vol=MIN_GAPS["next_vol"] if with_next else 25)
         fixed = seek_h + times_gap + times_h + rows_h + (z(P_NEXT) if with_next else 0) \
-            + margin + sum(MIN_GAPS[n] for n in names)
+            + margin + sum(mins[n] for n in names)
         buttons = z(P_VOL) + z(P_PLAY) + z(P_TOGGLE)
         kb = min(1.0, int((panel - fixed) / buttons * 100) / 100)   # floor to 1%: rounding headroom
         return dict(k=k, z=z, rows=rows, rows_h=rows_h, seek_h=seek_h, times_gap=times_gap,
-                    times_h=times_h, margin=margin, names=names, fixed=fixed,
+                    times_h=times_h, margin=margin, names=names, fixed=fixed, mins=mins,
                     buttons=buttons, kb=kb, with_next=with_next)
 
     k_screen = max(1.0, panel / BASE_PANEL) ** 0.35
@@ -305,7 +308,7 @@ def plan_portrait(H, art, W=2250):
     vol, play, toggle = b(P_VOL), b(P_PLAY), b(P_TOGGLE)
     spare = panel - a["fixed"] - (vol + play + toggle)
     total_w = sum(GAP_WEIGHTS[n] for n in a["names"])
-    gap = {n: MIN_GAPS[n] + int(spare * GAP_WEIGHTS[n] / total_w) for n in a["names"]}
+    gap = {n: a["mins"][n] + int(spare * GAP_WEIGHTS[n] / total_w) for n in a["names"]}
 
     y = art + a["seek_h"] + a["times_gap"] + a["times_h"] + gap["times_rows"]
     plan = dict(k=k, kb=kb, rows=a["rows"], seek_h=a["seek_h"], times_gap=a["times_gap"],
@@ -432,8 +435,10 @@ def landscape(name, p):
 
     L.comment("control panel + seek bar")
     L.rect(PANEL_BG, 0, top, W, H - top)
-    seek_area(L, bx, top, bw, SEEK_H, TIMES_GAP, tz(300), tz(100))
-    times_bottom = top + SEEK_H + TIMES_GAP + tz(100)
+    kt_times = p.get("k_times", kt)          # times / LIVE may scale separately (TV)
+    t_w, t_h = round(300 * kt_times), round(100 * kt_times)
+    seek_area(L, bx, top, bw, SEEK_H, TIMES_GAP, t_w, t_h)
+    times_bottom = top + SEEK_H + TIMES_GAP + t_h
     assert cy - times_bottom >= 80, f"{name}: controls too close to the times ({cy - times_bottom})"
     assert cy + 275 <= H, f"{name}: play button runs off the bottom"
 
@@ -485,23 +490,20 @@ for _r in (19.5, 20, 21):
     _n, _p = derive_landscape("landscape-16-9-4000x2250.txt", _r)
     LANDSCAPE[_n] = _p
 
-# Android TV (-tv): 16:9 with 40% larger text for viewing from across a room.
-# Device-tested Dec 2026: foobar2000 on Android TV does pick -tv subskins (a
-# 1.2x version was too subtle to notice). Row spacing grows only 1.15x so rows
-# and "Next:" fit above the control bar: "Next:" ends 20 above the bar and the
-# rows end 40 above "Next:". The controls move down to clear the larger times.
-TV_TEXT, TV_SPACING = 1.4, 1.15
+# Android TV (-tv). Device-tested Dec 2026: foobar2000 on Android TV does pick
+# -tv subskins. Track rows and "Next:" are 1.2x (1.4x looked too big on the
+# TV); the times and "LIVE" are 1.4x, which read well from a distance. Row
+# spacing is 1.1x; the controls move down to clear the larger times.
+TV_TEXT, TV_SPACING, TV_TIMES = 1.2, 1.1, 1.4
 
 
 def tv_layout() -> dict:
     b = LANDSCAPE["landscape-16-9-4000x2250.txt"]
     rows = [(round(dy * TV_SPACING), round(h * TV_TEXT)) for dy, h in LANDSCAPE_ROWS]
     nxt = round(200 * TV_TEXT)
-    next_y = b["top"] - 20 - nxt
-    rows_y = next_y - 40 - rows_bottom(0, rows)
-    times_bottom = b["top"] + SEEK_H + TIMES_GAP + round(100 * TV_TEXT)
-    return dict(b, k=TV_TEXT, rows=rows, rows_y=rows_y, idle_y=rows_y + 250,
-                next_y=next_y, next_w=b["cw"] - nxt - round(50 * TV_TEXT),
+    times_bottom = b["top"] + SEEK_H + TIMES_GAP + round(100 * TV_TIMES)
+    return dict(b, k=TV_TEXT, k_times=TV_TIMES, rows=rows, rows_y=175, idle_y=425,
+                next_y=1160, next_w=b["cw"] - nxt - round(50 * TV_TEXT),
                 ctl_y=times_bottom + 90)
 
 

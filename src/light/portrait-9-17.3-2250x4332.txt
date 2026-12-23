@@ -174,7 +174,7 @@ Next: [font-np-next][nexttitle][font-np-muted] - [nextartist]
 
 // ── volume: mute + slider across the width (legacy elements, see WITH_VOLUME) ──
 [button]
-200,3645,172,172
+200,3645,160,160
 mute
 volume.png
 volume-hot.png
@@ -182,14 +182,14 @@ mute.png
 mute-hot.png
 
 [volume]
-392,3645,1658,172
+380,3645,1670,160
 volume-knob.png
 volume-track.png
 volume-level.png
 
 // ── transport ──
 [button]
-518,3848,215,215
+525,3835,200,200
 skipback
 skipback.png
 skipback-hot.png
@@ -197,7 +197,7 @@ skipback.png
 skipback-hot.png
 
 [button]
-996,3827,258,258
+1005,3815,240,240
 playnpause
 play.png
 play-hot.png
@@ -205,7 +205,7 @@ pause.png
 pause-hot.png
 
 [button]
-1518,3848,215,215
+1525,3835,200,200
 skipnext
 skipnext.png
 skipnext-hot.png
@@ -214,7 +214,7 @@ skipnext-hot.png
 
 // ── shuffle / repeat / menu under the transport ──
 [button]
-539,4110,172,172
+525,4080,200,200
 shuffle
 shuffle-off.png
 shuffle-hot.png
@@ -222,7 +222,7 @@ shuffle-on.png
 shuffle-hot.png
 
 [button]
-1039,4110,172,172
+1025,4080,200,200
 repeat
 repeat-off.png
 repeat-hot.png
@@ -230,7 +230,7 @@ repeat-on.png
 repeat-hot.png
 
 [button]
-1539,4110,172,172
+1525,4080,200,200
 menu
 menu.png
 menu-hot.png

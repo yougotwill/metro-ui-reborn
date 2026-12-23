@@ -160,7 +160,7 @@ centered
 
 // ── volume: mute + slider across the width (legacy elements, see WITH_VOLUME) ──
 [button]
-400,3423,140,140
+400,3388,140,140
 mute
 volume.png
 volume-hot.png
@@ -168,14 +168,14 @@ mute.png
 mute-hot.png
 
 [volume]
-560,3423,2040,140
+560,3388,2040,140
 volume-knob.png
 volume-track.png
 volume-level.png
 
 // ── transport ──
 [button]
-913,3590,175,175
+913,3555,175,175
 skipback
 skipback.png
 skipback-hot.png
@@ -183,7 +183,7 @@ skipback.png
 skipback-hot.png
 
 [button]
-1395,3573,210,210
+1395,3538,210,210
 playnpause
 play.png
 play-hot.png
@@ -191,7 +191,7 @@ pause.png
 pause-hot.png
 
 [button]
-1913,3590,175,175
+1913,3555,175,175
 skipnext
 skipnext.png
 skipnext-hot.png
@@ -200,7 +200,7 @@ skipnext-hot.png
 
 // ── shuffle / repeat / menu under the transport ──
 [button]
-930,3809,140,140
+913,3774,175,175
 shuffle
 shuffle-off.png
 shuffle-hot.png
@@ -208,7 +208,7 @@ shuffle-on.png
 shuffle-hot.png
 
 [button]
-1430,3809,140,140
+1413,3774,175,175
 repeat
 repeat-off.png
 repeat-hot.png
@@ -216,7 +216,7 @@ repeat-on.png
 repeat-hot.png
 
 [button]
-1930,3809,140,140
+1913,3774,175,175
 menu
 menu.png
 menu-hot.png
