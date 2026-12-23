@@ -6,8 +6,6 @@ Large album art, clear track information and simple controls, drawn with
 Microsoft's Fluent UI icons. Built for the current foobar2000 mobile skin format (`skin-format: 2`,
 app v1.5+) and tested on Android phones, Android TV (with the remote) and iPhone.
 
-By **William Grant** ([yougotwill](https://github.com/yougotwill)).
-
 > **Status:** v1.2, tested on Android phones, Android TV and iPhone. New: a redesigned portrait layout, an iPhone-shaped
 > layout, and a TV layout with larger text.
 
