@@ -111,7 +111,7 @@ class Lint:
             elif key.endswith("col"):
                 if not re.fullmatch(r"\d{1,3},\d{1,3},\d{1,3}", value):
                     self.err(where, f"bad colour value {value!r}")
-            elif key == "defaultart" or key.startswith("icon"):
+            elif key == "defaultart" or key.startswith("icon") or IMG.search(value):
                 self.image(where, value)
         if keys.get("skin-format") != "2":
             self.warn("skindef.txt", "skin-format is not 2")
