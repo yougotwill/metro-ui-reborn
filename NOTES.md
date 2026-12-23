@@ -713,7 +713,7 @@ haven't seen it render or act · ❓ Untested · ❌ Unsupported = seen failing 
 | `%__codec%`, `%__bitrate%` on streams | ✅ | Same test: "Live stream · AAC · 320 kbps" fills in |
 | `$char()`, `$upper()` | ✅ | Same test: `$char(183)` (·) and `$char(9679)` (●) render |
 | `*if seekable` / `*else` for live streams | ✅ | Same test: static line + "● LIVE" replaces the seek bar |
-| Nested `$if` with multi-field conditions (collapsing rows) | ⚠️ | In use in Metro UI Reborn and renders; the collapse itself (track without album) not specifically confirmed |
+| Nested `$if` with multi-field conditions (collapsing rows) | ✅ | iOS, Dec 2026: with no artist or album, codec · bitrate moves up to the row under the title |
 | Skin tags inside `$if` branches | ❓ | Assumed impossible (tags are parsed first); never tested |
 | Switching `[infosource-*]` mid-label | ❓ | Never tested. We use one info source per label |
 | `match-system-theme: white` restyles browse pages | ❓ | Light skin loads and works; browse pages not checked (Android TV has no light system theme) |
