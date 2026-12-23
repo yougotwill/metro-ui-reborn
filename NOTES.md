@@ -402,9 +402,11 @@ Fifteen layouts:
     even gaps. (An earlier version derived tall portraits from 9:16 with gaps × f and sizes × √f.)
   - Landscape keeps the height. Horizontal positions and stretchable widths (rows, seek bar, volume
     slider) scale with the width. The art and buttons keep their size, centred where 16:9 puts them.
-- **Android TV:** `landscape-16-9-tv-4000x2250.txt`, declared `4000x2250-tv`. Text and the "Next:" row
-  are 1.2× larger, row spacing is 1.1×, and the controls sit lower to clear the larger times. TVs pick
-  `-tv` subskins first; before this layout, the TV used the phone 16:9 layout.
+- **Android TV:** `landscape-16-9-tv-4000x2250.txt`, declared `4000x2250-tv`. Text, "Next:" and the times
+  are 1.4× larger and row spacing 1.15×. Positions are computed to fit: "Next:" ends 20 above the
+  control bar and the rows 40 above "Next:". The controls sit lower to clear the larger times.
+  **Android TV does pick `-tv` subskins** (device-tested with a marker); the first 1.2× version was
+  just too subtle to see from a sofa.
 
 - **Landscape:** album art on the left. Track rows and the "Next:" row on the right. A full-width
   control bar along the bottom: the seek bar, elapsed/length below it, then mute + volume slider (left),
@@ -713,7 +715,7 @@ haven't seen it render or act · ❓ Untested · ❌ Unsupported = seen failing 
 | `//` comments in `skindef.txt` | ❓ | No known skin uses them. We avoid them |
 | UTF-8 text files | ✅ | Ours and Reformation (UTF-8) load. The official skins use UTF-16LE + BOM, also fine |
 | Canvas sizes other than 4000 on the long side | ⚠️ | Reformation uses 1125-wide canvases and loads; Metro UI Reborn's 19.5:9–21:9 layouts use 4875–5250. Not yet seen on a tall phone |
-| `-tv` subskin chosen on Android TV | ❓ (likely ❌) | Android TV, Dec 2026: no visible difference with Metro UI Reborn 1.1. foobar2000 ships one Android app, so it probably never detects the "TV" class and uses the phone/tablet 16:9 layout. Being confirmed with TEST TV (`tools/build.sh --tests`), whose `-tv` layout shows a "TV LAYOUT" label |
+| `-tv` subskin chosen on Android TV | ✅ | Android TV, Dec 2026: TEST TV's `-tv` layout showed its "TV LAYOUT" marker. A 1.2× text increase was too subtle to notice, so it's now 1.4× |
 | PNG formats other than 8-bit RGBA | ❌ | 16-bit / greyscale / 4-bit PNGs made the whole skin fall back to Black (section 4.1) |
 | Extra non-skin files in the zip (`LICENSE.txt`) | ❓ | Never isolated (masked by the PNG problem) |
 

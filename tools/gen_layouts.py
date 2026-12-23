@@ -485,14 +485,27 @@ for _r in (19.5, 20, 21):
     _n, _p = derive_landscape("landscape-16-9-4000x2250.txt", _r)
     LANDSCAPE[_n] = _p
 
-# Android TV (-tv): 16:9 with ~20% larger text for viewing from a distance. Row
-# heights scale 1.2, row spacing 1.1, so the rows and "Next:" still fit above
-# the control bar; the controls move down to clear the larger times.
-TV_TEXT = 1.2
-LANDSCAPE["landscape-16-9-tv-4000x2250.txt"] = dict(
-    LANDSCAPE["landscape-16-9-4000x2250.txt"], k=TV_TEXT,
-    rows=[(round(dy * 1.1), round(h * TV_TEXT)) for dy, h in LANDSCAPE_ROWS],
-    rows_y=175, idle_y=425, next_y=1160, next_w=2150 - 240 - 60, ctl_y=1925)
+# Android TV (-tv): 16:9 with 40% larger text for viewing from across a room.
+# Device-tested Dec 2026: foobar2000 on Android TV does pick -tv subskins (a
+# 1.2x version was too subtle to notice). Row spacing grows only 1.15x so rows
+# and "Next:" fit above the control bar: "Next:" ends 20 above the bar and the
+# rows end 40 above "Next:". The controls move down to clear the larger times.
+TV_TEXT, TV_SPACING = 1.4, 1.15
+
+
+def tv_layout() -> dict:
+    b = LANDSCAPE["landscape-16-9-4000x2250.txt"]
+    rows = [(round(dy * TV_SPACING), round(h * TV_TEXT)) for dy, h in LANDSCAPE_ROWS]
+    nxt = round(200 * TV_TEXT)
+    next_y = b["top"] - 20 - nxt
+    rows_y = next_y - 40 - rows_bottom(0, rows)
+    times_bottom = b["top"] + SEEK_H + TIMES_GAP + round(100 * TV_TEXT)
+    return dict(b, k=TV_TEXT, rows=rows, rows_y=rows_y, idle_y=rows_y + 250,
+                next_y=next_y, next_w=b["cw"] - nxt - round(50 * TV_TEXT),
+                ctl_y=times_bottom + 90)
+
+
+LANDSCAPE["landscape-16-9-tv-4000x2250.txt"] = tv_layout()
 
 
 # ── skindef.txt ─────────────────────────────────────────────────────────────
