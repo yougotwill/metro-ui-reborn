@@ -11,6 +11,9 @@ app v1.5+) and tested on Android TV with remote navigation.
 ## Features
 
 - **Dark and Light skins**: install either or both and switch on the *Choose skin* page
+- **Fits your screen**: 15 layouts covering phones (including tall 19.5:9 – 21:9 models), tablets
+  and Android TV, in portrait and landscape. foobar2000 picks the closest match automatically
+  (see [Supported screens](#supported-screens)).
 - **Track information that adapts to your tags**: title, artist, album, genre · year and
   codec · bitrate in left-aligned rows. Empty rows close up, so a track without an album has no gaps.
 - **Classical tracks** show *Artist · Composer*
@@ -18,9 +21,18 @@ app v1.5+) and tested on Android TV with remote navigation.
   stay visible when song titles arrive), codec · bitrate, and a **● LIVE** marker in place of the seek bar
 - **Next track** preview with its cover art
 - **Volume slider and mute** in landscape, alongside shuffle, repeat and menu
-- Portrait and landscape layouts for 16:9, 16:10, 3:2, 4:3 and tall modern phones (19.5:9, 20:9, 21:9)
-- An **Android TV layout** with larger text for viewing from across the room
 - Select the album art (tap, or OK on a TV remote) for foobar2000's full-size cover view
+
+## Supported screens
+
+| Device | Layouts | Notes |
+|---|---|---|
+| Phones | portrait and landscape 16:9, 19.5:9, 20:9, 21:9 | Tall layouts spread the same design over the extra space |
+| Tablets | portrait and landscape 16:10, 3:2, 4:3 | Picked by closest shape (no tablet-specific layouts yet) |
+| Android TV | landscape 16:9 TV layout | About 20% larger text for viewing from across the room; works with the remote |
+
+foobar2000 mobile chooses the layout whose shape is closest to your screen, preferring layouts made
+for your device type. You don't need to set anything.
 
 ## Installing
 

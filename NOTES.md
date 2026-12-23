@@ -137,6 +137,11 @@ skin: WWWxHHH[-phone|-tablet|-tv] filename.txt
 - Selection: the app first looks at subskins of the device's class and picks the closest **aspect
   ratio**. If none match, it tries other classes (TV → tablet → phone).
 - Orientation is implied by W>H vs H>W. Provide both if the app can rotate.
+- Canvas sizes are free: only the **ratio** matters for selection, and the size sets the coordinate
+  units. Keeping one dimension fixed across related layouts (portrait width 2250, landscape height
+  2250) means element sizes stay the same, and only the extra space needs distributing.
+- The class suffix goes on the size, not the file name: `skin: 4000x2250-tv landscape-16-9-tv-4000x2250.txt`.
+  A phone layout and a TV layout can share a ratio.
 
 Two declaration strategies seen:
 
@@ -482,7 +487,12 @@ geometry and colours, and use a device (or fb2km-skin-viewer on Windows) for the
 - **Label guesses:** when testing unknown skindef keys, point each one at an image showing its own key
   name, so the screen tells you which key worked.
 - **Prove refactors are neutral:** save the old output and compare layouts and PNGs file by file
-  (`magick compare -metric AE`) before and after.
+  (`magick compare -metric AE`) before and after. When generalising the generator (for example, making
+  sizes parameters), default every new parameter to the old constant, so existing layouts stay
+  byte-identical and only new layouts use the new knobs.
+- **Derive layouts, don't hand-measure them.** New shapes are computed from a tested base layout. The
+  "gaps × f, sizes × √f" rule (section 5.1) guarantees no new overlaps, and the build-time spacing
+  checks catch anything else.
 - Turn every device finding into a lint rule or a generator assertion so it can't regress.
 
 ### 6.3 Tool gotchas
@@ -681,7 +691,8 @@ haven't seen it render or act · ❓ Untested · ❌ Unsupported = seen failing 
 | `//` comment lines in layouts | ✅ | Ours, Reformation and Black Skin 2023 all use them and load |
 | `//` comments in `skindef.txt` | ❓ | No known skin uses them. We avoid them |
 | UTF-8 text files | ✅ | Ours and Reformation (UTF-8) load. The official skins use UTF-16LE + BOM, also fine |
-| Canvas sizes other than 4000 on the long side | ⚠️ | Reformation uses 1125-wide canvases and loads |
+| Canvas sizes other than 4000 on the long side | ⚠️ | Reformation uses 1125-wide canvases and loads; Metro UI Reborn's 19.5:9–21:9 layouts use 4875–5250. Not yet seen on a tall phone |
+| `-tv` subskin chosen on Android TV | ❓ | Documented in the wiki; Metro UI Reborn 1.1 has one. To confirm: the TV should show the larger-text layout |
 | PNG formats other than 8-bit RGBA | ❌ | 16-bit / greyscale / 4-bit PNGs made the whole skin fall back to Black (section 4.1) |
 | Extra non-skin files in the zip (`LICENSE.txt`) | ❓ | Never isolated (masked by the PNG problem) |
 
