@@ -697,7 +697,7 @@ haven't seen it render or act · ❓ Untested · ❌ Unsupported = seen failing 
 | `//` comments in `skindef.txt` | ❓ | No known skin uses them. We avoid them |
 | UTF-8 text files | ✅ | Ours and Reformation (UTF-8) load. The official skins use UTF-16LE + BOM, also fine |
 | Canvas sizes other than 4000 on the long side | ⚠️ | Reformation uses 1125-wide canvases and loads; Metro UI Reborn's 19.5:9–21:9 layouts use 4875–5250. Not yet seen on a tall phone |
-| `-tv` subskin chosen on Android TV | ❓ | Documented in the wiki; Metro UI Reborn 1.1 has one. To confirm: the TV should show the larger-text layout |
+| `-tv` subskin chosen on Android TV | ❓ (likely ❌) | Android TV, Dec 2026: no visible difference with Metro UI Reborn 1.1. foobar2000 ships one Android app, so it probably never detects the "TV" class and uses the phone/tablet 16:9 layout. Being confirmed with TEST TV (`tools/build.sh --tests`), whose `-tv` layout shows a "TV LAYOUT" label |
 | PNG formats other than 8-bit RGBA | ❌ | 16-bit / greyscale / 4-bit PNGs made the whole skin fall back to Black (section 4.1) |
 | Extra non-skin files in the zip (`LICENSE.txt`) | ❓ | Never isolated (masked by the PNG problem) |
 
