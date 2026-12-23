@@ -143,6 +143,9 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org) (for 
 `git config core.hooksPath .githooks`; a GitHub Action checks pull requests and pushes to `main` too.
 See [AGENTS.md](AGENTS.md) for types and scopes.
 
+A second Action builds and lints both skins on every pull request, checks that the generated files in
+`src/` are up to date, and attaches the built `.fbskin` files to the run for testing.
+
 For an accurate render use [fb2km-skin-viewer](https://github.com/JiayuYangX/fb2km-skin-viewer)
 (Windows) or a real device. See [NOTES.md](NOTES.md) for the full format reference and testing notes.
 

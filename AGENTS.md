@@ -125,6 +125,21 @@ Details and evidence are in NOTES.md (sections 3, 4.1 and 9). The ones that bite
 - Don't edit `LICENSE` (the official CC BY-SA text). Attribution lives in the README and in the skindef
   `author:` line.
 
+## Continuous integration
+
+Two GitHub Actions run on every pull request and every push to `main`. Both are required checks.
+
+- **Commit messages** (`.github/workflows/commit-messages.yml`): runs `.githooks/commit-msg` over the new
+  commits.
+- **Build** (`.github/workflows/build.yml`): runs `tools/build.sh` (contrast check, generator spacing
+  assertions, lint, packing), then fails if `src/` differs from the commit (hand-edited or
+  un-regenerated files). It uploads the two `.fbskin` files as the `metro-ui-reborn-skins` artifact
+  (kept 14 days) for device testing. Ubuntu only has ImageMagick 6, so PNG rendering and screenshots
+  aren't checked in CI: render locally and commit the results.
+
+Both workflows use read-only permissions, a timeout (5 and 10 minutes), and cancel superseded runs.
+Standard runners are free for public repos.
+
 ## Git and releases
 
 - **Conventional Commits are required** (https://www.conventionalcommits.org), enforced by
