@@ -20,14 +20,22 @@ import re
 import subprocess
 from pathlib import Path
 
-FONT_DIRS = [Path.home() / "Library/Fonts", Path("/Library/Fonts"),
-             Path("/opt/homebrew/share/fonts"), Path("/usr/share/fonts/truetype/roboto")]
+import os
+
+FONT_DIRS = [Path.home() / "Library/Fonts", Path("/Library/Fonts"),                    # macOS
+             Path("/opt/homebrew/share/fonts"),
+             Path(os.environ.get("LOCALAPPDATA", "")) / "Microsoft/Windows/Fonts",     # Windows (per user)
+             Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts",                  # Windows
+             Path.home() / ".local/share/fonts", Path("/usr/share/fonts/truetype/roboto")]  # Linux
 # foobar2000 mobile renders with Roboto on Android; fall back to system sans.
 FONT_CANDIDATES = {
     False: ["Roboto[wdth,wght].ttf", "Roboto-Regular.ttf"],
     True: ["Roboto-Italic[wdth,wght].ttf", "Roboto-Italic.ttf"],
 }
-FALLBACK = {False: "/System/Library/Fonts/SFNS.ttf", True: "/System/Library/Fonts/SFNSItalic.ttf"}
+FALLBACKS = {False: ["/System/Library/Fonts/SFNS.ttf", "C:/Windows/Fonts/segoeui.ttf",
+                     "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"],
+             True: ["/System/Library/Fonts/SFNSItalic.ttf", "C:/Windows/Fonts/segoeuii.ttf",
+                    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf"]}
 
 
 def find_font(italic: bool) -> str:
@@ -35,7 +43,7 @@ def find_font(italic: bool) -> str:
         for name in FONT_CANDIDATES[italic]:
             if (d / name).is_file():
                 return str(d / name)
-    return FALLBACK[italic]
+    return next((f for f in FALLBACKS[italic] if Path(f).is_file()), FALLBACKS[italic][0])
 
 
 FONTS = {i: find_font(i) for i in (False, True)}

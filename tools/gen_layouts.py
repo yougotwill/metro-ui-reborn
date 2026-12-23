@@ -218,7 +218,8 @@ class Layout:
 
     def write(self, name):
         SRC.mkdir(parents=True, exist_ok=True)
-        (SRC / name).write_text("\n".join(self.lines).rstrip() + "\n", encoding="utf-8")
+        with open(SRC / name, "w", encoding="utf-8", newline="\n") as f:     # LF on Windows too
+            f.write("\n".join(self.lines).rstrip() + "\n")
 
 
 # ── Portrait ────────────────────────────────────────────────────────────────
@@ -547,7 +548,8 @@ def write_skindef(name: str):
         *(f"skin: {size(f)} {f}" for f in LANDSCAPE), "",
         *(f"skin: {size(f)} {f}" for f in PORTRAIT),
     ]
-    (SRC / "skindef.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    with open(SRC / "skindef.txt", "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(lines) + "\n")
 
 
 def main():

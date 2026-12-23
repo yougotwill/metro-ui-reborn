@@ -10,20 +10,31 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# Python 3.9+: "python3" on macOS/Linux, usually "python" on Windows (where
+# "python3" can be a Microsoft Store placeholder), or set $PYTHON.
+PY=${PYTHON:-}
+if [[ -z $PY ]]; then
+  for c in python3 python; do
+    if "$c" -c 'import sys; sys.exit(sys.version_info < (3, 9))' 2>/dev/null; then PY=$c; break; fi
+  done
+fi
+[[ -n $PY ]] || { echo "Python 3.9+ not found (install it or set PYTHON=...)" >&2; exit 1; }
+
 PALETTES=(dark light)
 STAGE=build/pack
 
-python3 tools/palette.py > /dev/null || { python3 tools/palette.py; exit 1; }   # contrast check
+"$PY" tools/palette.py > /dev/null || { "$PY" tools/palette.py; exit 1; }   # contrast check
 
 for p in "${PALETTES[@]}"; do
   name="Metro UI Reborn ($(tr '[:lower:]' '[:upper:]' <<< "${p:0:1}")${p:1})"
   [[ ${1:-} == --render ]] && tools/render_assets.sh "$p" "src/$p" > /dev/null
-  python3 tools/gen_layouts.py --palette "$p" --name "$name" > /dev/null
-  python3 tools/lint.py "src/$p" | tail -1
+  "$PY" tools/gen_layouts.py --palette "$p" --name "$name" > /dev/null
+  "$PY" tools/lint.py "src/$p" | tail -1
 
   rm -rf "$STAGE" && mkdir -p "$STAGE"
   cp "src/$p"/*.png "src/$p"/*.txt "$STAGE/"
   out="dist/$name.fbskin"
-  python3 tools/pack.py "$STAGE" "$out" > /dev/null
-  echo "built $out ($(du -h "$out" | cut -f1 | tr -d ' '), $(unzip -Z1 "$out" | wc -l | tr -d ' ') files)"
+  "$PY" tools/pack.py "$STAGE" "$out" > /dev/null
+  "$PY" -c 'import os, sys, zipfile; f = sys.argv[1]
+print(f"built {f} ({os.path.getsize(f) // 1024}K, {len(zipfile.ZipFile(f).namelist())} files)")' "$out"
 done

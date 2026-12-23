@@ -79,12 +79,33 @@ THIRD-PARTY-NOTICES.md   licences of bundled third-party material
 
 ## Building
 
-Requires Python 3. Re-rendering images also needs ImageMagick 7 (`brew install imagemagick`).
+You need **Python 3.9+** and a **bash** shell. Re-rendering the images (only needed after changing
+colours or icons) also needs **ImageMagick 7** (the `magick` command). The preview tool looks best with
+the [Roboto](https://fonts.google.com/specimen/Roboto) font installed, the font foobar2000 uses on
+Android.
+
+| | macOS | Windows | Linux |
+|---|---|---|---|
+| Shell | Terminal (bash/zsh) | **Git Bash** from [Git for Windows](https://git-scm.com/download/win) | any terminal |
+| Python | preinstalled, or `brew install python` | `winget install Python.Python.3.12` | `sudo apt install python3` (or your distro's package) |
+| ImageMagick 7 | `brew install imagemagick` | `winget install ImageMagick.ImageMagick` | your distro's `imagemagick` if it is version 7 (`magick -version`), otherwise the AppImage from [imagemagick.org](https://imagemagick.org/script/download.php) |
+| Roboto (optional) | `brew install --cask font-roboto` | download from Google Fonts, then *Install* | `sudo apt install fonts-roboto` |
+
+Then, from the repository folder (on Windows, inside Git Bash):
 
 ```sh
 tools/build.sh            # regenerate layouts + skindef, lint, pack both skins into dist/
 tools/build.sh --render   # also re-render all PNGs from assets/fluent/
 ```
+
+Windows notes:
+- Use **Git Bash**, not PowerShell or cmd: the build scripts are bash. WSL also works, but Ubuntu's
+  `imagemagick` package is version 6, which has no `magick` command.
+- The scripts find Python as `python3` or `python`. If neither works (for example, the Microsoft Store
+  placeholder), set it explicitly: `PYTHON=py tools/build.sh`.
+- Open a new Git Bash window after installing Python or ImageMagick, so they are on the `PATH`.
+- The repository keeps LF line endings (see `.gitattributes`). Clone with Git for Windows' default
+  settings and the scripts run as-is.
 
 Layout changes go in `tools/gen_layouts.py` and colour changes in `tools/palette.py`, never in the
 generated files under `src/`.
@@ -96,6 +117,8 @@ python3 tools/preview.py src/dark/portrait-9-16-2250x4000.txt          # -> buil
 python3 tools/preview.py src/light/landscape-16-9-4000x2250.txt --state stopped
 python3 tools/preview.py src/dark/landscape-16-9-4000x2250.txt --radio
 ```
+
+(On Windows, use `python` instead of `python3`.)
 
 For an accurate render use [fb2km-skin-viewer](https://github.com/JiayuYangX/fb2km-skin-viewer)
 (Windows) or a real device. See [NOTES.md](NOTES.md) for the full format reference and testing notes.

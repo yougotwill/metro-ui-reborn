@@ -111,6 +111,7 @@ def check(name: str) -> list[str]:
 
 if __name__ == "__main__":
     if len(sys.argv) >= 3 and sys.argv[2] == "--shell":
+        sys.stdout.reconfigure(newline="\n")          # bash eval: no \r on Windows
         for key, value in PALETTES[sys.argv[1]].items():
             print(f"{key.upper()}={value}")
         sys.exit(0)

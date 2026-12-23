@@ -1,0 +1,5 @@
+# Keep LF everywhere: bash scripts fail with CRLF ("$'\r': command not found"),
+# and generated layouts should not show as changed on Windows checkouts.
+* text=auto eol=lf
+*.png binary
+*.fbskin binary

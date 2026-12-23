@@ -13,6 +13,16 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# Python 3.9+: "python3" on macOS/Linux, usually "python" on Windows (where
+# "python3" can be a Microsoft Store placeholder), or set $PYTHON.
+PY=${PYTHON:-}
+if [[ -z $PY ]]; then
+  for c in python3 python; do
+    if "$c" -c 'import sys; sys.exit(sys.version_info < (3, 9))' 2>/dev/null; then PY=$c; break; fi
+  done
+fi
+[[ -n $PY ]] || { echo "Python 3.9+ not found (install it or set PYTHON=...)" >&2; exit 1; }
+
 SVG=assets/fluent
 PALETTE=${1:-dark}
 OUT=${2:-src/$PALETTE}
@@ -20,7 +30,7 @@ TMP=build/render-tmp          # build/ is git-ignored
 mkdir -p "$TMP"
 trap 'rm -rf "$TMP"' EXIT
 
-eval "$(python3 tools/palette.py "$PALETTE" --shell)"
+eval "$("$PY" tools/palette.py "$PALETTE" --shell)"
 REST=$ICON_REST
 HOT=$ICON_HOT
 LIST=$LIST_ICON

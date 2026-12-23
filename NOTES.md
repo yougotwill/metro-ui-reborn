@@ -560,6 +560,15 @@ geometry and colours, and use a device (or fb2km-skin-viewer on Windows) for the
 - **macOS ignores filename case**, so `Menu.png` "exists" when the file is `menu.png`, but Android is
   case-sensitive. Compare against exact directory listings (lint does).
 - **BSD `sed` on macOS** lacks GNU extensions like `0,/re/`. Use Python for non-trivial edits.
+- **Windows (Git Bash):** written for, but not yet tested on a Windows machine.
+  - `python3` often isn't a real command (or is a Microsoft Store placeholder), so the scripts probe
+    `python3` then `python` (or use `$PYTHON`).
+  - Python writes `\r\n` to stdout and text files on Windows. `palette.py --shell` forces `\n`
+    (otherwise bash `eval` gets colour values ending in `\r`), and `gen_layouts.py` writes LF.
+  - Git for Windows may convert checkouts to CRLF, which breaks bash scripts (`$'\r': command not
+    found`). `.gitattributes` forces LF and marks PNG/fbskin as binary.
+  - Ubuntu/WSL's `imagemagick` is version 6 (no `magick`); use Git Bash with the Windows ImageMagick 7
+    installer instead.
 - **Integer coordinates only.** Python's `//` on floats returns a float (`2640.0`), which isn't a valid
   coordinate; lint caught it. When a scale factor is solved to fit exactly, floor it (to 1%) so
   rounding each element up can't overflow the space.
