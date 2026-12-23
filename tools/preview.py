@@ -118,7 +118,7 @@ def evaluate(content: str, sd: dict, data: dict):
     # but counts as false inside $if(). MISSING marks it until the end.
     MISSING = "\x01"
     text = re.sub(r"%([\w ]+)%", lambda m: data.get(m.group(1).lower()) or MISSING, text)
-    for _ in range(5):   # innermost-first, a few passes
+    for _ in range(40):  # innermost-first; collapsing rows nest deeply
         text = re.sub(r"\$year\(([^(),]*)\)",
                       lambda m: "0000" if MISSING in m.group(1) else m.group(1)[:4], text)
         text = re.sub(r"\$upper\(([^(),]*)\)", lambda m: m.group(1).upper(), text)

@@ -3,6 +3,7 @@
 #
 #   tools/build.sh                 regenerate layouts, lint, pack
 #   tools/build.sh --render        re-render PNGs from assets/fluent first (needs ImageMagick)
+#   tools/build.sh --tests         build device-test variants into dist/test/
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -32,6 +33,17 @@ finish() {
 case "${1:-}" in
   --render)
     tools/render_assets.sh ;;
+  --tests)
+    # Device-test variants, each with its own name in the skin list (a skin that
+    # fails to load silently falls back to the Black skin).
+    # H = no 'skin-format: 2' line: does the app enable tap-to-fullscreen art
+    #     only for legacy (format 1) skins like the original Metro UI?
+    rm -rf dist/test
+    python3 tools/gen_layouts.py > /dev/null
+    stage "Metro Reborn TEST H (no skin-format)"
+    sed -i.bak '/^skin-format: /d' "$STAGE/skindef.txt" && rm "$STAGE/skindef.txt.bak"
+    finish "dist/test/Metro Reborn TEST H.fbskin"
+    exit 0 ;;
 esac
 
 python3 tools/gen_layouts.py

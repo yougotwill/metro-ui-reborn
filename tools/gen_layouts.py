@@ -36,42 +36,65 @@ def opt(field: str) -> str:
 DOT = "  $char(183)  "     # " · " separator, via $char like Reformation's $char(9679)
 
 # Track rows are left-aligned (Metro UI 2.0 style). The title keeps its colour;
-# every other row uses the greyer font-np-detail (italic for album/station).
+# every other row uses the greyer font-np-detail.
 TITLE = "[font-np-title]%title%"
-ARTIST = "[font-np-detail]" + opt("artist")
-ALBUM = "[font-np-detail-i]" + opt("album")
-# classical: "Artist · Composer" (separator only when both exist)
-ARTIST_COMPOSER = ("[font-np-detail]$if(%artist%,%artist%$if(%composer%," + DOT + ",),)"
-                   "$if(%composer%,%composer%,)")
-GENRE_YEAR = ("[font-np-detail]$if(%genre%,%genre%$if(%date%," + DOT + ",),)"
-              "$if(%date%,$year(%date%),)")
-# file details, like the Black skin's "[codeclong] [bitrate]" row
-FORMAT = ("[font-np-detail]$if(%__codec%,$upper(%__codec%),)"
-          "$if(%__bitrate%,$if(%__codec%," + DOT + ",)%__bitrate% kbps,)")
+DETAIL = "[font-np-detail]"
 NOT_PLAYING = "[font-np-muted]Not Playing"
 NEXT = "Next: [font-np-next][nexttitle][font-np-muted] - [nextartist]"
 ELAPSED = "[font-np-time][currentposition]"
 LENGTH = "[length]"
+
+
+# ── Collapsing rows ─────────────────────────────────────────────────────────
+# Rows are fixed boxes and *if can't test tags, so empty rows are collapsed in
+# title formatting instead: row k shows the k-th item whose fields exist. In
+# $if(), a condition made of fields is true when any of them exists.
+# Skin tags ([font-*]) can't sit inside $if branches, so collapsing rows share
+# one style (no italic album).
+class Item:
+    def __init__(self, cond: str, value: str):
+        self.cond, self.value = cond, value
+
+
+def nth_present(items: list[Item], k: int) -> str:
+    """Title formatting that prints the k-th (0-based) item whose cond is true."""
+    if not items:
+        return ""
+    head, rest = items[0], items[1:]
+    present = head.value if k == 0 else nth_present(rest, k - 1)
+    absent = nth_present(rest, k)
+    if present == absent:                 # both outcomes equal: no test needed
+        return present
+    return f"$if({head.cond},{present},{absent})"
+
+
+ARTIST = Item("%artist%", "%artist%")
+ALBUM = Item("%album%", "%album%")
+GENRE_YEAR = Item("%genre%%date%",
+                  "$if(%genre%,%genre%$if(%date%," + DOT + ",),)$if(%date%,$year(%date%),)")
+ARTIST_COMPOSER = Item("%artist%%composer%",
+                       "$if(%artist%,%artist%$if(%composer%," + DOT + ",),)$if(%composer%,%composer%,)")
+# file details, like the Black skin's "[codeclong] [bitrate]" row
+FORMAT = Item("%__codec%%__bitrate%",
+              "$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%," + DOT + ",)%__bitrate% kbps,)")
 
 # ── Live streams (*if radio) ────────────────────────────────────────────────
 # A stream has two info sets: the static one from the stream headers (station
 # name as %title%, genre) and the dynamic one that changes with every song
 # (%title%/%artist% split from "Artist - Title"). Labels read the dynamic set
 # unless they say [infosource-nowplaying-static] (device-verified Dec 2026).
-STATION = "[font-np-detail-i][infosource-nowplaying-static]%title%"
-STATION_GENRE = "[font-np-detail][infosource-nowplaying-static]" + opt("genre")
+# One label can't switch info set inside $if, so radio rows don't collapse.
+STATION = "[infosource-nowplaying-static]%title%"
+STATION_GENRE = "[infosource-nowplaying-static]$if(%genre%,%genre%,)"
 LIVE = "[font-np-time]$char(9679)  LIVE"
 
-# The title never auto-shrinks (noreducesize), so it keeps one size whether it
-# shows a long station name or a short song title; too-long text gets "..".
-TITLE_FLAGS = "left,noreducesize"
-
-# Track rows as (y offset, height) from each layout's rows_y:
+# Track rows as (y offset, height) from each layout's rows_y. The title row is
+# as tall as a detail row used to be; the rest share one height.
 #   music:     title | artist          | album   | genre·year | codec·bitrate
 #   radio:     title | artist          | station | genre      | codec·bitrate
 #   classical: title | artist·composer | album   | codec·bitrate
-PORTRAIT_ROWS = [(0, 180), (210, 125), (360, 105), (490, 95), (600, 95)]
-LANDSCAPE_ROWS = [(0, 200), (230, 150), (410, 125), (565, 110), (705, 110)]
+PORTRAIT_ROWS = [(0, 125), (155, 95), (285, 95), (410, 95), (535, 95)]
+LANDSCAPE_ROWS = [(0, 150), (210, 110), (380, 110), (550, 110), (720, 110)]
 
 
 # ── Shared blocks ───────────────────────────────────────────────────────────
@@ -95,17 +118,26 @@ def seek_area(L, x, y, w, times_y):
 
 
 def track_info(L, x, w, y0, rows, idle_y):
-    """Left-aligned track rows, filled top-down from `rows`."""
-    def stack(*contents):
-        for i, content in enumerate(contents):
-            dy, h = rows[i]
-            L.label(x, y0 + dy, w, h, TITLE_FLAGS if i == 0 else "left", content)
+    """Left-aligned track rows: the title, then detail rows filled top-down."""
+    def row(i, content):
+        dy, h = rows[i]
+        L.label(x, y0 + dy, w, h, "left", content)
+
+    def collapsing(items):
+        row(0, TITLE)
+        for k in range(len(items)):
+            row(k + 1, DETAIL + nth_present(items, k))
+
     L.raw("*if playing", "*if radio", "")
-    stack(TITLE, ARTIST, STATION, STATION_GENRE, FORMAT)
+    row(0, TITLE)
+    row(1, DETAIL + nth_present([ARTIST], 0))
+    row(2, DETAIL + STATION)
+    row(3, DETAIL + STATION_GENRE)
+    row(4, DETAIL + FORMAT.value)
     L.raw("*elseif classical", "")
-    stack(TITLE, ARTIST_COMPOSER, ALBUM, FORMAT)
+    collapsing([ARTIST_COMPOSER, ALBUM, FORMAT])
     L.raw("*else", "")
-    stack(TITLE, ARTIST, ALBUM, GENRE_YEAR, FORMAT)
+    collapsing([ARTIST, ALBUM, GENRE_YEAR, FORMAT])
     L.raw("*end", "*else", "")
     L.label(x, idle_y, w, 200, "left", NOT_PLAYING)
     L.raw("*end", "")

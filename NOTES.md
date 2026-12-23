@@ -397,8 +397,14 @@ Requested after testing on an Android TV (which uses the landscape 16:9 layout):
   - music: title · artist · *album* · genre·year · codec·bitrate
   - radio: title · artist · *station* · genre · codec·bitrate
   - classical: title · artist·composer · *album* · codec·bitrate
-- Title stays 235 grey and uses `left,noreducesize`, so it keeps one size (long titles end in `..`
-  instead of shrinking). Other rows are one grey (150), with album/station in italic.
+- Title stays 235 grey; its row is as tall as a detail row used to be, so it rarely needs to shrink.
+  (A `noreducesize` title was tried and dropped: a fixed size cut long titles off with `..`.)
+  Every other row is one plain grey (150) at one height.
+- **Empty rows collapse.** `*if` can't test tags, so each detail row is title formatting that prints the
+  k-th item whose fields exist (`nth_present()` in `tools/gen_layouts.py`). For example, with no album,
+  genre·year and codec·bitrate move up a row. Style tags can't sit inside `$if` branches, so
+  collapsing rows share one style (no italic album). Radio rows don't collapse, because they mix the
+  static and dynamic info sets, which one label can't switch between inside `$if`.
 - The bottom row shows file details (codec · bitrate) for every track, like the Black skin.
 - On a live stream the station is row 3 and its genre row 4, both from the static info set. The
   redundant "Live stream" text was dropped, since "● LIVE" shows by the seek bar.

@@ -44,7 +44,6 @@ albumfont: 153,153,153
 
 font-np-title: 235,235,235
 font-np-detail: 150,150,150
-font-np-detail-i: 150,150,150;italic
 font-np-muted: 128,128,128
 font-np-next: 192,192,192
 font-np-time: 235,235,235
