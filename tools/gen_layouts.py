@@ -15,6 +15,11 @@ from pathlib import Path
 
 SRC = Path(__file__).resolve().parent.parent / "src"
 
+# [volume] and the 'mute' button come from the legacy format 1 designer and are
+# not in the format 2 spec. Off by default; --with-volume adds them back so we
+# can test whether the app still accepts them.
+WITH_VOLUME = False
+
 # ── Palette (Metro UI Dark) ─────────────────────────────────────────────────
 ART_BG = "15,15,15"      # behind album art
 PANEL_BG = "25,25,25"    # control panel
@@ -88,6 +93,7 @@ class Layout:
                        "volume-knob.png", "volume-track.png", "volume-level.png", ""]
 
     def write(self, name):
+        SRC.mkdir(parents=True, exist_ok=True)
         (SRC / name).write_text("\n".join(self.lines).rstrip() + "\n", encoding="utf-8")
 
 
@@ -244,9 +250,10 @@ def landscape(name, p):
     L.label(bx, top + 200, 300, 100, "left", ELAPSED)
     L.label(bx + bw - 300, top + 200, 300, 100, "right", LENGTH)
 
-    L.comment("volume")
-    L.button("mute", bx, cy, 200, "volume", on="mute")
-    L.volume(bx + 275, cy, p["vol_w"], 200)
+    if WITH_VOLUME:
+        L.comment("volume (legacy elements, see WITH_VOLUME)")
+        L.button("mute", bx, cy, 200, "volume", on="mute")
+        L.volume(bx + 275, cy, p["vol_w"], 200)
 
     L.comment("transport")
     L.button("skipback", p["skipback"], cy - 50, 300, "skipback")
@@ -259,6 +266,14 @@ def landscape(name, p):
 
 
 def main():
+    import argparse
+    global SRC, WITH_VOLUME
+    ap = argparse.ArgumentParser(description="Generate Metro UI Reborn layouts")
+    ap.add_argument("--out", type=Path, default=SRC, help="output folder (default: src/)")
+    ap.add_argument("--with-volume", action="store_true",
+                    help="add the legacy [volume] slider and mute button to landscape")
+    a = ap.parse_args()
+    SRC, WITH_VOLUME = a.out.resolve(), a.with_volume
     for name, p in PORTRAIT.items():
         portrait(name, p)
     for name, p in LANDSCAPE.items():
