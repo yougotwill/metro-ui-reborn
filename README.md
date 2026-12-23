@@ -1,31 +1,45 @@
 # Metro UI Reborn
 
-A dark, flat **Metro / Windows Phone–inspired skin for foobar2000 mobile**.
+A clean, flat **Metro-style skin for foobar2000 mobile**, in **Dark** and **Light**.
 
-Metro UI Reborn is a port of the classic **Metro UI (Dark) 1.6** skin by BkunS to the current
-foobar2000 mobile skin format (`skin-format: 2`, app v1.5+). It keeps the original palette and
-the portrait and landscape layouts, and adds support for modern screen sizes and better
-information for internet radio and live streams.
+Large album art, clear left-aligned track information and a simple control bar, drawn with
+Microsoft's Fluent UI icons. Built for the current foobar2000 mobile skin format (`skin-format: 2`,
+app v1.5+) and tested on Android TV with remote navigation.
 
-> **Status:** v1.0 port done (format 2, Metro's original 8 layouts), tested on Android, with a live-stream view. Modern screen sizes are next.
+> **Status:** v1.0, tested on Android TV. Layouts for modern phone aspect ratios are next.
 
-## Goals
+## Features
 
-- [x] Port Metro UI (Dark) 1.6 from the legacy format 1 (`DGC` container) to format 2 (zip),
-      keeping its colours and portrait and landscape layouts, with new Fluent UI icons
-- [x] Show useful information for live streams and radio (station, stream title, codec, bitrate)
-- [x] Dark and Light skins built from one source
-- [ ] Add layouts for modern aspect ratios (19.5:9 – 21:9 phones, tablets)
+- **Dark and Light skins**: install either or both and switch on the *Choose skin* page
+- **Track information that adapts to your tags**: title, artist, album, genre · year and
+  codec · bitrate in left-aligned rows. Empty rows close up, so a track without an album has no gaps.
+- **Classical tracks** show *Artist · Composer*
+- **Live streams and internet radio**: the current song and artist, the station name and genre (which
+  stay visible when song titles arrive), codec · bitrate, and a **● LIVE** marker in place of the seek bar
+- **Next track** preview with its cover art
+- **Volume slider and mute** in landscape, alongside shuffle, repeat and menu
+- Portrait and landscape layouts for 16:9, 16:10, 3:2 and 4:3 screens
+- Select the album art (tap, or OK on a TV remote) for foobar2000's full-size cover view
 
-## Installing (once released)
+## Installing
 
-1. Download `Metro UI Reborn (Dark).fbskin` or `Metro UI Reborn (Light).fbskin`. Install both to
-   switch between them on the *Choose skin* page; a skin can't follow the system theme by itself.
+1. Download `Metro UI Reborn (Dark).fbskin` and/or `Metro UI Reborn (Light).fbskin`.
 2. Load it in foobar2000 mobile:
-   - **iOS:** add the file through Finder / iTunes File Sharing, or the Files app, then choose
-     it on the *Choose skin* page.
-   - **Android:** put the file anywhere on device storage. The *Choose skin* page scans for `.fbskin` files.
+   - **Android / Android TV:** put the file anywhere on device storage. The *Choose skin* page scans
+     for `.fbskin` files.
+   - **iOS:** add the file through Finder / iTunes File Sharing, or the Files app, then choose it on
+     the *Choose skin* page.
    - **Windows:** use *Open* at the bottom of the *Choose skin* page.
+
+A skin can't follow the system's light/dark setting by itself, so pick the one you want in the app.
+
+## Roadmap
+
+- [x] Format 2 skin with Fluent UI icons
+- [x] Live-stream and radio view
+- [x] Dark and Light skins built from one source
+- [ ] Layouts for modern aspect ratios (19.5:9 – 21:9 phones, tablets)
+- [ ] Dedicated Android TV layouts (`-tv`) with larger text for viewing from a distance
 
 ## Repository layout
 
@@ -37,17 +51,18 @@ tools/
   palette.py             every colour for the Dark and Light skins, plus a text contrast check
   render_assets.sh       render every PNG for a palette into src/<palette>/ (ImageMagick 7)
   gen_layouts.py         write the 8 layout files and skindef.txt for a palette
-  lint.py                check skindef, layouts, image names (case-sensitive), canvas bounds
+  lint.py                check skindef, layouts, image names and formats, canvas bounds, tags
   preview.py             rough PNG preview of a layout (uses Roboto if installed)
+  pack.py                pack a folder into a .fbskin (stored zip)
   build.sh               generate, lint and pack both skins into dist/
-NOTES.md                 research notes on the .fbskin format
+NOTES.md                 everything learned about the skin format, the app and devices
 THIRD-PARTY-NOTICES.md   licences of bundled third-party material
 tmp/                     reference skins (git-ignored, not redistributed)
 ```
 
 ## Building
 
-Requires Python 3 and `zip`. Re-rendering images also needs ImageMagick 7 (`brew install imagemagick`).
+Requires Python 3. Re-rendering images also needs ImageMagick 7 (`brew install imagemagick`).
 
 ```sh
 tools/build.sh            # regenerate layouts + skindef, lint, pack both skins into dist/
@@ -57,7 +72,7 @@ tools/build.sh --render   # also re-render all PNGs from assets/fluent/
 Layout changes go in `tools/gen_layouts.py` and colour changes in `tools/palette.py`, never in the
 generated files under `src/`.
 
-Preview a layout without a phone:
+Preview a layout without a device:
 
 ```sh
 python3 tools/preview.py src/dark/portrait-9-16-2250x4000.txt          # -> build/preview/
@@ -66,23 +81,17 @@ python3 tools/preview.py src/dark/landscape-16-9-4000x2250.txt --radio
 ```
 
 For an accurate render use [fb2km-skin-viewer](https://github.com/JiayuYangX/fb2km-skin-viewer)
-(Windows) or a real device. See [NOTES.md](NOTES.md) for the full format reference.
-
-## Special thanks
-
-Metro UI Reborn exists because of the work of these skin designers:
-
-- **BkunS** (*davidsunsbk* on the old foobar2000 mobile forum) designed the original
-  **Metro UI** skins: Metro UI (Dark) and (Light) in December 2016, then **Metro UI 2.0**
-  inspired by Windows 10 Groove. The layouts and palette of this project come from that work.
-  ([original thread, archived](https://web.archive.org/web/2018/http://forum.foobar2000.com/forum/showthread.php?495-Skin-Metro-UI-(Dark-Theme)))
-- **rxtx** (credited as *"Claude x rxtx"*) designed **Reformation** and **Reformation Onyx (Dark)**,
-  the format 2 skins that showed how to handle radio and live streams well.
-- **Lebon14** and **Alidl** on Hydrogenaudio, and **topklc** on GitHub, preserved these skins
-  after the original foobar2000 mobile forum went offline.
+(Windows) or a real device. See [NOTES.md](NOTES.md) for the full format reference and testing notes.
 
 ## Credits
 
+- **BkunS** (*davidsunsbk* on the old foobar2000 mobile forum) for the original **Metro UI** skins
+  (2016). Metro UI Reborn started as a port of Metro UI (Dark) and keeps its spirit and dark palette.
+  ([original thread, archived](https://web.archive.org/web/2018/http://forum.foobar2000.com/forum/showthread.php?495-Skin-Metro-UI-(Dark-Theme)))
+- **rxtx** (credited as *"Claude x rxtx"*) for **Reformation**, which showed how to handle live
+  streams well in format 2.
+- **Lebon14** and **Alidl** on Hydrogenaudio, and **topklc** on GitHub, for preserving these skins
+  after the original foobar2000 mobile forum went offline.
 - Icons: [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) by Microsoft
   (MIT). See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 - Skin format documentation: the Hydrogenaudio wiki and the foobar2000 mobile Skin Designer guide.
@@ -90,10 +99,9 @@ Metro UI Reborn exists because of the work of these skin designers:
 
 ## Licence
 
-Original work in this repository (layouts, artwork, title formatting and documentation written for
-Metro UI Reborn) is licensed under
+Metro UI Reborn is licensed under
 [Creative Commons Attribution-ShareAlike 4.0 International](LICENSE) (CC BY-SA 4.0).
 
-Metro UI Reborn's design is based on BkunS's Metro UI skins, which were shared without a licence.
-This licence covers only our own contributions, not BkunS's original work. See
+It began as a port of BkunS's Metro UI, which was shared without a licence. No artwork from that skin
+is included, and this licence covers only work created for Metro UI Reborn. See
 [NOTES.md](NOTES.md#7-provenance-and-licensing) for details.
