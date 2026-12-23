@@ -1,6 +1,7 @@
 name: Build
 
-# Build both skins on every pull request and push to main:
+# Build both skins on every pull request, and again on main after each merge
+# (main is protected, so merged PRs are the only pushes it receives):
 # - tools/build.sh runs the palette contrast check, regenerates every layout
 #   and skindef (with the generator's spacing assertions), lints and packs;
 # - the generated files must match what is committed (no hand edits in src/,

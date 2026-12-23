@@ -140,7 +140,7 @@ python3 tools/preview.py src/dark/landscape-16-9-4000x2250.txt --radio
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org) (for example
 `feat(portrait): …` or `fix(lint): …`). Enable the checking hook once per clone with
-`git config core.hooksPath .githooks`; a GitHub Action checks pull requests and pushes to `main` too.
+`git config core.hooksPath .githooks`; a GitHub Action checks every pull request too.
 See [AGENTS.md](AGENTS.md) for types and scopes.
 
 A second Action builds and lints both skins on every pull request, checks that the generated files in
