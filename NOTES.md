@@ -1,12 +1,14 @@
 # foobar2000 mobile skins — research notes
 
-Notes for building **Metro UI v2**. They cover how `.fbskin` files are structured, the skin
-definition, the layout language, and how the original Metro UI (Dark) skin is built.
+Everything learned while building **Metro UI Reborn**: how `.fbskin` files are structured, the skin
+definition, the layout language, how the original Metro UI (Dark) skin is built, and what was learned
+by testing on real devices (an Android TV and Android, Dec 2026).
 
 > Legend: **[wiki]** = official Hydrogenaudio wiki (current format 2 spec),
 > **[legacy]** = old Skin Designer docs (format 1), **[viewer]** = behaviour that the
 > fb2km-skin-viewer author calibrated against real devices, **[observed]** = seen in
-> real skin files in `tmp/` or in the official 2023 skins.
+> real skin files in `tmp/` or in the official 2023 skins, **[device]** = seen on a real device
+> while testing Metro UI Reborn. Section 9 tracks the support status of undocumented features.
 
 ---
 
@@ -68,10 +70,9 @@ while pos < len(data):
 - Filenames are **case-sensitive**.
 - Text encoding: the official 2023 skins use **UTF-16LE + BOM + CRLF**. Reformation uses
   **plain UTF-8 / ASCII**, and that works too. UTF-8 is easier to diff, so use it for v2.
-- Pack on macOS/Linux:
-  ```sh
-  cd build/ && zip -0 -X -r "../Metro UI v2.fbskin" . -x '.*'
-  ```
+- We pack with `tools/pack.py` (Python `zipfile`, stored, zip version 2.0 headers, flat, `skindef.txt`
+  first), which matches Reformation byte-for-byte in structure. Plain `zip -0 -X` should also work, but
+  it was never tested on its own: our early `zip` builds failed for an unrelated reason (section 4.1).
 
 ---
 
@@ -83,9 +84,9 @@ Each line is `key: value`. Blank lines are ignored. [wiki]
 
 ```
 skin-format: 2
-name: Metro UI (Dark) v2
+name: Metro UI Reborn (Dark)
 author: ...
-version: 2.0
+version: 1.0
 match-system-theme: black     # white | black | none — colours for non-skinned UI
 ```
 
@@ -187,7 +188,13 @@ main | next
 - Legacy also had `mainback` (zoomed, desaturated, dimmed backdrop) and `mainmirrored` (fading
   reflection, ~⅓ height of main). **According to the viewer, the 2.x app drops these.** Don't rely on them.
 - The viewer says art fills the box width at its own aspect ratio and is squeezed only if too tall.
-- Art is only drawn while playing. Pair it with `[image] defaultart` in the `*else` branch (Reformation does this).
+- With nothing playing, an unconditional `[albumart] main` shows the skin's `defaultart` [device].
+  Reformation instead draws an `[image]` in the `*else` branch; either works.
+- A live stream can send its **own artwork**, which the app shows in the `main` box. Seen as a black
+  "record" image that looked like a built-in placeholder but came from the stream [device].
+- **Selecting the art opens the app's cover menu** ("Show front cover full-size", plus a choice of
+  cover such as "Front Cover"): tap on a phone, or remote OK on Android TV [device]. Works in format 2
+  skins; nothing in the layout is needed for it.
 
 #### `[label]` — text
 ```
@@ -198,7 +205,11 @@ x,y,w,h
 ```
 - **Font size is derived from box height.** The viewer calibrates the glyph size to about 0.81 × h.
 - If the text is too wide, it shrinks down to ~50% (legacy docs) / ~0.52 × h (viewer). After that it's
-  truncated with `..`. `noreducesize` disables shrinking.
+  truncated with `..`. `noreducesize` disables shrinking: the text keeps one size and is cut with `..`
+  [device].
+- **Shrinking makes sizes jump.** When a label's text changes length (a stream's long station name
+  replaced by a short song title), the font visibly grows [device]. A shorter box keeps the starting
+  size small, so the jump is smaller. `noreducesize` removes it, at the cost of truncation.
 - Default colour: `genericfont` (format 2), black (legacy).
 - Labels are always one line.
 
@@ -216,8 +227,9 @@ x,y,w,h
   Legacy also had `mute`. It isn't in the format 2 wiki but **works** in format 2 skins
   (device-tested on Android, Dec 2026). See 4.1.
 - State 2 is the alternate image. For `playnpause` it is the *pause* glyph shown while playing.
-  For toggles (`shuffle`, `repeat`), observed skins put **off** in images 1–2 and **on** in images 3–4.
-  Metro used `shuffle.png` (dim) / `shuffle_white*.png` (lit). Reformation inverts the file naming (`-dis` then `-off`), so verify on a device.
+  For toggles (`shuffle`, `repeat`), **off** goes in images 1–2 and **on** in images 3–4 [device:
+  Metro UI Reborn's slate "on" tile shows when shuffle/repeat is enabled]. Reformation's file names
+  (`-dis` then `-off`) are just its naming.
 - `-hot` is shown while the finger is down, and the action fires on release. Long-pressing `playnpause` (0.6 s) stops [viewer].
 - Only the first image is required. The others fall back to it [viewer].
 - **Invisible hit zones:** a button with a fully transparent PNG works as a tap target.
@@ -234,6 +246,8 @@ active.png         progress to the LEFT of the knob (optional)
 ```
 Keep the box finger-height and use transparent padding in the PNGs to make the bar look thin
 (legacy tip). Metro uses a 136×250 knob and a 2150×250 bar.
+On Android TV the **focus ring outlines the whole box**, so anything drawn inside the box's transparent
+padding (Metro put the times there) looks part of the control. Keep labels outside it [device].
 
 #### `[volume]` (legacy) — volume slider
 Same 3 images as `[position]`. Metro 1.6 uses it in landscape. It isn't in the format 2 wiki, but
@@ -260,10 +274,14 @@ A thin `[rectangle]` is more predictable.
 ...
 *end
 ```
-- Conditions [wiki]: `playing` (true when paused too), `paused`, `next` (a next track exists),
+- Conditions [wiki]: `playing` (true when paused too), `paused`, `next` (a next track exists; seen
+  when playing a track that isn't the last in its playlist [device]),
   `classical` (track looks classical, i.e. has a composer, so it gets the composer-first layout), `radio`, `seekable`.
 - Negate with `not`: `*if not radio`.
 - Conditionals nest. Reformation nests `*if playing` → `*if radio` / `*if seekable`.
+- `seekable` is false when stopped, too. Test it inside `*if playing`, or a stopped screen takes the
+  "live stream" branch.
+- There is **no condition for tags** (album present, etc.) and **none for the system theme**.
 
 ### 3.4 Label content
 
@@ -296,6 +314,11 @@ conditional sections, `'quoting'`, `$puts/$get`. Examples from Reformation:
 `%__encoding%`, `$if3(...)`, `$strchr`, `$iflonger`, `$char(9679)`. That's enough to strip
 "(feat. …)" from titles, build "24/96 kHz" strings, and so on. Avoid `[`…`]` conditional sections that look
 like tags.
+- In `$if(cond,then,else)` a condition made of several fields (`$if(%genre%%date%,…)`) is true when
+  **any** of them exists (desktop rule). Metro UI Reborn's collapsing rows rely on it.
+- Skin tags (`[font-*]`, `[infosource-*]`) are split out before title formatting, so they can't sit
+  inside a `$if` branch. One label has one style and (probably) one info source, decided by its
+  leading tags.
 
 ---
 
@@ -313,10 +336,15 @@ like tags.
 - An unknown colour name falls back to `backgroundcol`, so text drawn with it is invisible on the background.
 - An element with a malformed box is dropped entirely [viewer].
 - Only the Now Playing screen is fully skinnable. Browse/playlist/settings get only colours, icons, and fonts.
+- **Android TV** [device]: with no `-tv` subskins, the TV uses the closest landscape layout (16:9).
+  Navigation is by remote: a focus ring (square) moves between buttons, sliders and the album art, and
+  OK activates the focused element. The ring is drawn around each element's full box.
+- **Colours can't follow the system theme.** PNG colours are fixed, the skindef has one set of colours,
+  and `*if` can't test the theme. Ship separate Dark/Light skins (section 5.2).
 
 ---
 
-### 4.1 Learned on a real device (Android, Dec 2026)
+### 4.1 Learned on a real device (Android TV and Android, Dec 2026)
 
 - **PNGs must be 8-bit RGBA (colour type 6).** Our first builds had a mix of 16-bit RGBA,
   16-bit grey+alpha and 4-bit greyscale PNGs, which ImageMagick picks automatically. The app listed
@@ -394,9 +422,9 @@ This is a useful reference for the v2 direction. It's closer to the Windows Phon
 Requested after testing on an Android TV (which uses the landscape 16:9 layout):
 - Track text is **left-aligned** (Metro UI 2.0 style) in fixed rows from `PORTRAIT_ROWS` /
   `LANDSCAPE_ROWS` in `tools/gen_layouts.py`:
-  - music: title · artist · *album* · genre·year · codec·bitrate
-  - radio: title · artist · *station* · genre · codec·bitrate
-  - classical: title · artist·composer · *album* · codec·bitrate
+  - music: title · artist · album · genre·year · codec·bitrate
+  - radio: title · artist · station · genre · codec·bitrate
+  - classical: title · artist·composer · album · codec·bitrate
 - Title stays 235 grey; its row is as tall as a detail row used to be, so it rarely needs to shrink.
   (A `noreducesize` title was tried and dropped: a fixed size cut long titles off with `..`.)
   Every other row is one plain grey (150) at one height.
@@ -418,17 +446,46 @@ doesn't draw. So Metro UI Reborn ships **two skins from one source**, like the o
 3:1 for icons and large text). The renderer and generator write `src/dark/` and `src/light/`, and
 `tools/build.sh` packs both.
 
-## 6. Working plan / tooling for v2
+## 6. Tooling and development workflow
 
-1. Work in an unpacked folder (`src/`): `skindef.txt`, one `.txt` per subskin, and PNGs.
-2. Port the palette and assets from Metro 1.6. Rename them consistently, and probably regenerate icons as
-   clean hard-edged PNGs at 500 px.
-3. Target format 2: `skin-format: 2`, named fonts (`font-title`, `font-meta`, …), `highlightcol`,
-   `match-system-theme: black`, title-formatting labels, `radio`/`seekable` branches.
-4. Use a modern canvas set (short side 1125: 9:16 … 9:21 portrait, matching landscape, plus `-tablet` 3:4/2:3).
-5. Pack with `zip -0`.
-6. Preview with **fb2km-skin-viewer** (Windows `fbsv.exe`; renders format 1 and 2 and live-reloads).
-   Then test on a real device.
+### 6.1 Pipeline (see README for commands)
+
+`tools/palette.py` (colours + contrast check) → `tools/render_assets.sh` (PNGs from Fluent SVGs) →
+`tools/gen_layouts.py` (8 layouts + skindef.txt, with build-time spacing guards) → `tools/lint.py` →
+`tools/pack.py`. `tools/build.sh` runs it all for both palettes. Never edit files under `src/` by hand.
+
+`tools/lint.py` checks: skindef syntax and referenced images (exact, case-sensitive names), element
+line counts, boxes inside the canvas, balanced `*if`/`*end`, known conditions and button actions,
+defined `[font-*]` tags, unguarded `%fields%` (which print `?`), and that every PNG is 8-bit RGBA.
+
+`tools/preview.py` draws a layout to PNG with ImageMagick and Roboto. It models `*if` branches, label
+shrinking, `noreducesize`, missing fields printing `?`, and the static/dynamic stream info sets. It
+does **not** reproduce exact device text metrics, art scaling, or focus/touch behaviour. Use it for
+geometry and colours, and use a device (or fb2km-skin-viewer on Windows) for the rest.
+
+### 6.2 Testing on a device
+
+- A broken skin silently becomes the Black skin, so **give every test build a distinct `name:`** and
+  check which skin is actually on screen before judging a layout.
+- **Bisect in one session:** build several variants that each remove one suspect, and install them all.
+- **Label guesses:** when testing unknown skindef keys, point each one at an image showing its own key
+  name, so the screen tells you which key worked.
+- **Prove refactors are neutral:** save the old output and compare layouts and PNGs file by file
+  (`magick compare -metric AE`) before and after.
+- Turn every device finding into a lint rule or a generator assertion so it can't regress.
+
+### 6.3 Tool gotchas
+
+- **ImageMagick picks PNG formats per image** (16-bit for SVGs, greyscale or 4-bit for flat shapes).
+  Always write `PNG32:out.png` with `-strip`. `-define png:exclude-chunks=all` together with `PNG32:`
+  prints "Cannot write image with defined png:bit-depth" warnings; `-strip` alone is enough.
+- **SVG rasterising:** set `-density` from the target size (72 × px / 24 for a 24-unit icon) so
+  small SVGs aren't upscaled blurry.
+- **Fluent icon sizes vary per icon.** Check that the size you want exists (e.g. `CD` is 16 px only).
+  GitHub's anonymous API allows 60 requests/hour; probe raw file URLs instead when it runs out.
+- **macOS ignores filename case**, so `Menu.png` "exists" when the file is `menu.png`, but Android is
+  case-sensitive. Compare against exact directory listings (lint does).
+- **BSD `sed` on macOS** lacks GNU extensions like `0,/re/`. Use Python for non-trivial edits.
 
 ---
 
@@ -452,8 +509,8 @@ doesn't draw. So Metro UI Reborn ships **two skins from one source**, like the o
   preservation mirrors with no licence. Their uploaders say they aren't the author.
 - **Icon caveat:** the icons are described as Windows 10 designs, likely traced from Microsoft's
   Segoe MDL2 Assets glyphs. Microsoft's font licence doesn't allow redistributing those as artwork,
-  so we shouldn't ship them under an open licence. Plan: redraw them, or swap in
-  **Microsoft Fluent UI System Icons** (MIT licence, same design language).
+  so we don't ship them. **Done:** Metro UI Reborn uses Microsoft Fluent UI System Icons (MIT) and
+  redrawn shapes; no artwork from the original skin is included.
 
 ### Reformation / Reformation Onyx — "Claude x rxtx"
 - `skindef` author: `Claude x rxtx`, v1.0, format 2. The name suggests rxtx made it with
@@ -496,8 +553,8 @@ Source: https://github.com/microsoft/fluentui-system-icons (MIT, © Microsoft). 
 |---|---|
 | play / pause | `Play` / `Pause` |
 | skipprev / skipnext | `Previous` / `Next` |
-| shuffle (off / on) | `Arrow Shuffle Off` / `Arrow Shuffle` |
-| repeat (off / all / one) | `Arrow Repeat All Off` / `Arrow Repeat All` / `Arrow Repeat 1` |
+| shuffle (off / on) | `Arrow Shuffle` (grey when off, on a tile when on) |
+| repeat (off / on) | `Arrow Repeat All` (same). A button has only two states, so "repeat one" can't be shown |
 | menu | `More Horizontal` |
 | vol_high / vol_mute, iconspeaker | `Speaker 2` / `Speaker Mute` |
 | iconadd / iconremove | `Add` / `Subtract` |
@@ -518,7 +575,7 @@ Source: https://github.com/microsoft/fluentui-system-icons (MIT, © Microsoft). 
 | Folder-UPnP | `Server` |
 | Folder-Shuffle | `Arrow Shuffle` |
 | defaultart (no art) | `Music Note 2` on a flat tile |
-| radio / live badge (new) | `Live` |
+| live-stream marker | not an icon: the text `$char(9679)  LIVE` (● LIVE) |
 
 ## 9. Undocumented features: support status in format 2
 
@@ -541,7 +598,10 @@ haven't seen it render or act · ❓ Untested · ❌ Unsupported = seen failing 
 | `[albumart]` `mainback` (dimmed backdrop) | ❓ | Legacy docs. fb2km-skin-viewer says the 2.x app drops it |
 | `[albumart]` `mainmirrored` (reflection) | ❓ | As above |
 | `mute` 3-image volume levels (`img;img2bar;img1bar`) | ❓ | Legacy docs only |
-| Label flag `noreducesize` | ⚠️ | Reformation uses `centered,noreducesize` and loads |
+| Label flag `noreducesize` | ✅ | Android TV, Dec 2026: title kept one size, long text cut with `..` |
+| Selecting `[albumart] main` opens the cover menu | ✅ | Android TV remote OK, Black skin and Metro UI Reborn (format 2) |
+| `defaultart` when stopped (unconditional `[albumart]`) | ✅ | Metro UI Reborn stopped screen shows its no-art tile |
+| Toggle images: off = 1–2, on = 3–4 | ✅ | Metro UI Reborn shuffle/repeat on Android TV |
 
 ### Label tags
 
@@ -550,7 +610,7 @@ haven't seen it render or act · ❓ Untested · ❌ Unsupported = seen failing 
 | `[currentposition]`, `[length]` | ✅ | Seen in Metro UI Reborn on Android; also in the official Black Skin 2023 |
 | `[title] [artist] [album] [composer]` | ✅ | Official Black Skin 2023 (the app's built-in default, seen on device) |
 | `[codeclong] [bitrate]` | ✅ | Official Black Skin 2023 info line |
-| `[nexttitle] [nextartist]` | ⚠️ | Black Skin 2023 and Metro UI Reborn use them; not yet seen on screen |
+| `[nexttitle] [nextartist]` (with `*if next`) | ✅ | Metro UI Reborn "Next:" row on Android TV |
 | `[remaining]` | ❓ | Legacy docs only |
 | `[volumelbl]` | ❓ | Legacy docs only |
 | `[genre] [year] [conductor]` | ❓ | Legacy docs. We use `%genre%`/`%date%` title formatting instead |
@@ -584,6 +644,10 @@ haven't seen it render or act · ❓ Untested · ❌ Unsupported = seen failing 
 | `%__codec%`, `%__bitrate%` on streams | ✅ | Same test: "Live stream · AAC · 320 kbps" fills in |
 | `$char()`, `$upper()` | ✅ | Same test: `$char(183)` (·) and `$char(9679)` (●) render |
 | `*if seekable` / `*else` for live streams | ✅ | Same test: static line + "● LIVE" replaces the seek bar |
+| Nested `$if` with multi-field conditions (collapsing rows) | ⚠️ | In use in Metro UI Reborn and renders; the collapse itself (track without album) not specifically confirmed |
+| Skin tags inside `$if` branches | ❓ | Assumed impossible (tags are parsed first); never tested |
+| Switching `[infosource-*]` mid-label | ❓ | Never tested. We use one info source per label |
+| `match-system-theme: white` restyles browse pages | ❓ | Light skin loads and works; browse pages not checked (Android TV has no light system theme) |
 
 ## References
 
