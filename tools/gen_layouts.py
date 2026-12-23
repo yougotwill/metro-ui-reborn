@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from palette import PALETTES  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = "1.1"   # shown in the app's skin list; keep in step with the README status
+VERSION = "1.2"   # shown in the app's skin list; keep in step with the README status
 SRC = ROOT / "src" / "dark"
 PALETTE = PALETTES["dark"]
 

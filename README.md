@@ -4,32 +4,36 @@ A clean, flat **Metro-style skin for foobar2000 mobile**, in **Dark** and **Ligh
 
 Large album art, clear left-aligned track information and a simple control bar, drawn with
 Microsoft's Fluent UI icons. Built for the current foobar2000 mobile skin format (`skin-format: 2`,
-app v1.5+) and tested on Android TV with remote navigation.
+app v1.5+) and tested on Android TV (with the remote) and iPhone.
 
-> **Status:** v1.1, tested on Android TV. New: modern phone shapes and a dedicated TV layout.
+> **Status:** v1.2, tested on Android TV and iPhone. New: a redesigned portrait layout, an iPhone-shaped
+> layout, and a TV layout with larger text.
 
 ## Features
 
 - **Dark and Light skins**: install either or both and switch on the *Choose skin* page
-- **Fits your screen**: 15 layouts covering phones (including tall 19.5:9 – 21:9 models), tablets
-  and Android TV, in portrait and landscape. foobar2000 picks the closest match automatically
-  (see [Supported screens](#supported-screens)).
+- **Fits your screen**: 16 layouts covering phones (including tall 19.5:9 – 21:9 models and the
+  iPhone's app area), tablets and Android TV, in portrait and landscape. foobar2000 picks the closest
+  match automatically (see [Supported screens](#supported-screens)).
 - **Track information that adapts to your tags**: title, artist, album, genre · year and
   codec · bitrate in left-aligned rows. Empty rows close up, so a track without an album has no gaps.
 - **Classical tracks** show *Artist · Composer*
 - **Live streams and internet radio**: the current song and artist, the station name and genre (which
   stay visible when song titles arrive), codec · bitrate, and a **● LIVE** marker in place of the seek bar
 - **Next track** preview with its cover art
-- **Volume slider and mute** in landscape, alongside shuffle, repeat and menu
+- **Volume slider and mute** in both orientations
+- **Portrait made for phones**: centred track info, a full-width volume row, and shuffle / repeat / menu
+  lined up under skip back / play / skip next, all sized to fit your screen and clear of the iPhone
+  home bar
 - Select the album art (tap, or OK on a TV remote) for foobar2000's full-size cover view
 
 ## Supported screens
 
 | Device | Layouts | Notes |
 |---|---|---|
-| Phones | portrait and landscape 16:9, 19.5:9, 20:9, 21:9 | Tall layouts spread the same design over the extra space |
+| Phones | portrait 9:16, iPhone app area (9:17.3), 19.5:9, 20:9, 21:9; landscape 16:9, 19.5:9, 20:9, 21:9 | Portrait fits its controls to each screen; landscape spreads across wide screens |
 | Tablets | portrait and landscape 16:10, 3:2, 4:3 | Picked by closest shape (no tablet-specific layouts yet) |
-| Android TV | landscape 16:9 TV layout | About 20% larger text for viewing from across the room; works with the remote |
+| Android TV | landscape 16:9 TV layout | Larger track text (1.2×) and times (1.4×) for viewing from across the room; works with the remote |
 
 foobar2000 mobile chooses the layout whose shape is closest to your screen, preferring layouts made
 for your device type. You don't need to set anything.
@@ -58,13 +62,13 @@ A skin can't follow the system's light/dark setting by itself, so pick the one y
 ## Repository layout
 
 ```
-src/dark/, src/light/    one skin each: skindef.txt, 15 layout .txt files, PNGs (all generated)
+src/dark/, src/light/    one skin each: skindef.txt, 16 layout .txt files, PNGs (all generated)
 assets/fluent/           Fluent UI System Icons SVGs (MIT) that the PNGs are rendered from
 tools/
   fetch_icons.sh         download the Fluent SVGs into assets/fluent/
   palette.py             every colour for the Dark and Light skins, plus a text contrast check
   render_assets.sh       render every PNG for a palette into src/<palette>/ (ImageMagick 7)
-  gen_layouts.py         write the 15 layout files and skindef.txt for a palette
+  gen_layouts.py         write the 16 layout files and skindef.txt for a palette
   lint.py                check skindef, layouts, image names and formats, canvas bounds, tags
   preview.py             rough PNG preview of a layout (uses Roboto if installed)
   pack.py                pack a folder into a .fbskin (stored zip)

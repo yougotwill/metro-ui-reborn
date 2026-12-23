@@ -2,7 +2,7 @@
 
 Everything learned while building **Metro UI Reborn**: how `.fbskin` files are structured, the skin
 definition, the layout language, how the original Metro UI (Dark) skin is built, and what was learned
-by testing on real devices (an Android TV and Android, Dec 2026).
+by testing on real devices (an Android TV and an iPhone, Dec 2026).
 
 > Legend: **[wiki]** = official Hydrogenaudio wiki (current format 2 spec),
 > **[legacy]** = old Skin Designer docs (format 1), **[viewer]** = behaviour that the
@@ -342,8 +342,10 @@ like tags.
   edges, or design on the actual background colour. Metro's flat style suits hard edges.
 - **Image resolution:** design at canvas scale. A 500×500 icon drawn in a 250-unit box on a 4000-unit
   canvas is plenty. A 1125-wide canvas maps roughly 1:1 to iPhone pixels.
-- **Status bar / home indicator:** layouts draw full-screen. Leave safe areas at the top and bottom. Reformation's
-  notHSB variants suggest some devices report a canvas without the system bars.
+- **Status bar / home indicator:** on iOS the app draws in the area *between* the status bar and the
+  home-indicator bar, and picks and stretches the closest canvas to that area (section 2.4). Provide
+  a canvas for that area (Reformation's "notHSB", our 2250×4332). On full-screen tall canvases, keep
+  about 4% clear at the bottom anyway.
 - Label boxes set font size, so **give metadata labels consistent heights** for typographic rhythm.
 - An unknown colour name falls back to `backgroundcol`, so text drawn with it is invisible on the background.
 - An element with a malformed box is dropped entirely [viewer].
@@ -356,7 +358,7 @@ like tags.
 
 ---
 
-### 4.1 Learned on a real device (Android TV and Android, Dec 2026)
+### 4.1 Learned on a real device (Android TV and iPhone, Dec 2026)
 
 - **PNGs must be 8-bit RGBA (colour type 6).** Our first builds had a mix of 16-bit RGBA,
   16-bit grey+alpha and 4-bit greyscale PNGs, which ImageMagick picks automatically. The app listed
@@ -384,6 +386,17 @@ like tags.
   `[infosource-nowplaying-static]` keep showing the station and genre (verified on device). Until the
   first song title arrives, both sets show the station name, so title and station briefly duplicate.
   That's expected and short-lived.
+- **Squashed square icons mean the canvas is being stretched.** On iOS, portrait shuffle/repeat tiles
+  looked flattened although they're square in the layout: the app had fitted our 19.5:9 canvas into
+  its shorter drawing area. Adding a canvas with that area's ratio (2250×4332) fixed it. Square and
+  round elements are the giveaway; text and rectangles hide it.
+- **Android TV does use `-tv` subskins**, so a TV layout can differ from the phone 16:9 one. A
+  marker label proved it after a 1.2× text change was too subtle to notice.
+- **Size changes must suit the viewing distance.** +20% text was invisible on a TV across a room. +40%
+  rows looked too big, while +40% times and LIVE looked right: different elements need different
+  scales.
+- **Image padding is part of the spacing.** The volume bar looked far from its mute button mostly
+  because of transparent end padding inside the PNG (40 px of 600), not the layout gap.
 
 ## 5. Metro UI Reborn design
 
@@ -392,14 +405,15 @@ and `tools/palette.py` (colours); never edit `src/` by hand.
 
 ### 5.1 Layout
 
-Fifteen layouts:
+Sixteen layouts:
 - **Base (hand-measured, from Metro UI):** landscape and portrait 16:9, 16:10, 3:2 and 4:3, with the long
   side at 4000 units.
-- **Tall phones:** portrait 9:19.5 / 9:20 / 9:21 (2250 × 4875 / 5000 / 5250), and landscape 19.5:9 /
-  20:9 / 21:9 (4875 / 5000 / 5250 × 2250) derived from landscape 16:9 (`derive_landscape()`).
+- **Tall phones:** portrait 9:19.5 / 9:20 / 9:21 (2250 × 4875 / 5000 / 5250), the **iPhone app area**
+  9:17.3 (2250 × 4332, Reformation's notHSB 1125 × 2166), and landscape 19.5:9 / 20:9 / 21:9
+  (4875 / 5000 / 5250 × 2250) derived from landscape 16:9 (`derive_landscape()`).
   - Portrait keeps the width, so the art stays a full-width square. All portraits share
-    `plan_portrait()`: sizes scale by (panel height / 1750)^0.35 and the remaining space becomes
-    even gaps. (An earlier version derived tall portraits from 9:16 with gaps × f and sizes × √f.)
+    `plan_portrait()` (section 5.3). (An earlier version derived tall portraits from 9:16 with
+    gaps × f and sizes × √f.)
   - Landscape keeps the height. Horizontal positions and stretchable widths (rows, seek bar, volume
     slider) scale with the width. The art and buttons keep their size, centred where 16:9 puts them.
 - **Android TV:** `landscape-16-9-tv-4000x2250.txt`, declared `4000x2250-tv`. Track rows and "Next:"
@@ -412,13 +426,19 @@ Fifteen layouts:
   skip back / play-pause / skip next (centre), and shuffle, repeat and menu as one evenly spaced
   group (right, ending flush with the seek bar).
 - **Portrait** (redesigned after testing on iOS, Dec 2026): album art on top, then a stack laid out by
-  `plan_portrait()`: seek bar and times · track rows (**centred**, ~18% larger text than landscape-era rows) · "Next:" ·
-  mute + volume slider across the width · skip back / play-pause / skip next · shuffle / repeat /
-  menu in the same three columns. Spare height is spread evenly between the blocks. If the stack
-  doesn't fit, "Next:" is dropped first, then the buttons shrink (not below 70%). Tall phones (19.5:9
-  to 21:9) keep "Next:" and full-size buttons. 9:16, 10:16, 2:3 and 3:4 drop "Next:" and use 81%
-  buttons. The two extra button rows, not the text size, are what push "Next:" out there (about 340
-  units short either way).
+  `plan_portrait()`: seek bar and times · track rows (**centred**, larger than landscape: title 148,
+  detail 113) · "Next:" · mute + volume slider (inset 150 from each side) · skip back / play-pause /
+  skip next · shuffle / repeat / menu in the same three columns, the same size as the skip buttons.
+
+  | Portrait | "Next:" | Skip / toggles / play |
+  |---|---|---|
+  | 9:17.3 (iPhone app area) | ✅ | 200 / 200 / 240 |
+  | 19.5:9 | ✅ | 265 / 265 / 318 |
+  | 20:9 / 21:9 | ✅ | 293–302 / 351–362 play |
+  | 9:16, 10:16, 2:3, 3:4 | — | 175 / 175 / 210 |
+
+  The two button rows, not the text size, decide whether "Next:" fits: the short portraits are about
+  340 units short either way.
 - **Live streams** (`*if playing` → `*if not seekable`): the seek bar becomes a static line, with the
   elapsed listening time on the left and **● LIVE** on the right.
 
@@ -511,6 +531,11 @@ geometry and colours, and use a device (or fb2km-skin-viewer on Windows) for the
 - **Bisect in one session:** build several variants that each remove one suspect, and install them all.
 - **Label guesses:** when testing unknown skindef keys, point each one at an image showing its own key
   name, so the screen tells you which key worked.
+- **Mark the thing you're testing.** To check which of two similar layouts a device uses, add an
+  unmistakable label (e.g. "TV LAYOUT") to one of them. "It looked the same" can mean "not used" or
+  "too subtle to notice".
+- **Measure before trading something away.** Add up the heights before offering a trade-off (for
+  example, a smaller font for "Next:"). Here it showed the font was about a tenth of the problem.
 - **Prove refactors are neutral:** save the old output and compare layouts and PNGs file by file
   (`magick compare -metric AE`) before and after. When generalising the generator (for example, making
   sizes parameters), default every new parameter to the old constant, so existing layouts stay
@@ -532,6 +557,9 @@ geometry and colours, and use a device (or fb2km-skin-viewer on Windows) for the
 - **macOS ignores filename case**, so `Menu.png` "exists" when the file is `menu.png`, but Android is
   case-sensitive. Compare against exact directory listings (lint does).
 - **BSD `sed` on macOS** lacks GNU extensions like `0,/re/`. Use Python for non-trivial edits.
+- **Integer coordinates only.** Python's `//` on floats returns a float (`2640.0`), which isn't a valid
+  coordinate; lint caught it. When a scale factor is solved to fit exactly, floor it (to 1%) so
+  rounding each element up can't overflow the space.
 
 ---
 
@@ -716,7 +744,8 @@ haven't seen it render or act · ❓ Untested · ❌ Unsupported = seen failing 
 | `//` comment lines in layouts | ✅ | Ours, Reformation and Black Skin 2023 all use them and load |
 | `//` comments in `skindef.txt` | ❓ | No known skin uses them. We avoid them |
 | UTF-8 text files | ✅ | Ours and Reformation (UTF-8) load. The official skins use UTF-16LE + BOM, also fine |
-| Canvas sizes other than 4000 on the long side | ⚠️ | Reformation uses 1125-wide canvases and loads; Metro UI Reborn's 19.5:9–21:9 layouts use 4875–5250. Not yet seen on a tall phone |
+| Canvas sizes other than 4000 on the long side | ✅ | iPhone, Dec 2026: Metro UI Reborn's 2250×4332 portrait is picked and fixes stretching; Reformation uses 1125-wide canvases |
+| Canvas picked by the app's drawing area (not the full screen) | ✅ | iPhone: the area excludes the status and home-indicator bars; the closest canvas is stretched into it |
 | `-tv` subskin chosen on Android TV | ✅ | Android TV, Dec 2026: TEST TV's `-tv` layout showed its "TV LAYOUT" marker |
 | PNG formats other than 8-bit RGBA | ❌ | 16-bit / greyscale / 4-bit PNGs made the whole skin fall back to Black (section 4.1) |
 | Extra non-skin files in the zip (`LICENSE.txt`) | ❓ | Never isolated (masked by the PNG problem) |
