@@ -1,0 +1,59 @@
+skin-format: 2
+name: Metro UI Reborn (Light)
+author: yougotwill (based on Metro UI by BkunS)
+version: 1.0
+match-system-theme: white
+
+defaultart: noart.png
+iconplay: play.png
+iconpause: pause.png
+iconmenu: icon-menu.png
+iconlist: icon-list.png
+iconspeaker: icon-speaker.png
+iconsliders: icon-sliders.png
+iconadd: icon-add.png
+iconremove: icon-remove.png
+iconfolder: folder.png
+iconfolder-album: folder-album.png
+iconfolder-all: folder-all.png
+iconfolder-artist: folder-artist.png
+iconfolder-bits: folder-bits.png
+iconfolder-chorus: folder-chorus.png
+iconfolder-compilation: folder-compilation.png
+iconfolder-composer: folder-composer.png
+iconfolder-genre: folder-genre.png
+iconfolder-instrument: folder-instrument.png
+iconfolder-orchestra: folder-orchestra.png
+iconfolder-period: folder-period.png
+iconfolder-playlist: folder-playlist.png
+iconfolder-rating: folder-rating.png
+iconfolder-style: folder-style.png
+iconfolder-title: folder-title.png
+iconfolder-type: folder-type.png
+iconfolder-year: folder-year.png
+iconfolder-upnp: folder-upnp.png
+iconfolder-shuffle: folder-shuffle.png
+
+backgroundcol: 243,243,243
+highlightcol: 120,126,133
+
+genericfont: 90,90,90
+artistfont: 70,70,70
+titlefont: 30,30,30
+albumfont: 110,110,110
+
+font-np-title: 20,20,20
+font-np-detail: 100,100,100
+font-np-muted: 130,130,130
+font-np-next: 60,60,60
+font-np-time: 20,20,20
+
+skin: 4000x2250 landscape-16-9-4000x2250.txt
+skin: 4000x2500 landscape-16-10-4000x2500.txt
+skin: 4000x2666 landscape-3-2-4000x2666.txt
+skin: 4000x3000 landscape-4-3-4000x3000.txt
+
+skin: 2250x4000 portrait-9-16-2250x4000.txt
+skin: 2500x4000 portrait-10-16-2500x4000.txt
+skin: 2666x4000 portrait-2-3-2666x4000.txt
+skin: 3000x4000 portrait-3-4-3000x4000.txt

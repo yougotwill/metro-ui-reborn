@@ -1,27 +1,29 @@
 #!/usr/bin/env bash
-# Render every PNG used by the skin into src/ from the Fluent SVGs in assets/fluent/
-# plus a few simple shapes (seek/volume bars, knobs, no-art tile) drawn here.
+# Render every PNG used by the skin from the Fluent SVGs in assets/fluent/ plus a
+# few simple shapes (seek/volume bars, knobs, no-art tile) drawn here.
 #
-# Palette and state rules follow Metro UI (Dark) 1.6 by BkunS:
-#   resting icon  = grey 204, 60% of the canvas
-#   pressed (hot) = white, 48% of the canvas (shrinks slightly, Metro-style)
-#   toggle on     = white icon on a dark slate tile (64,67,71)
+#   tools/render_assets.sh [palette] [out dir]     defaults: dark src/dark
+#
+# Colours come from tools/palette.py. State rules follow Metro UI (Dark) 1.6:
+#   resting icon  = ICON_REST, pressed (hot) = ICON_HOT and slightly smaller,
+#   toggle on     = TILE_ICON on a TILE square. The volume slider uses the same
+#   greys as the buttons (knob + level ICON_REST, track TRACK like the seek bar).
 #
 # Requires ImageMagick 7 (`magick`).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 SVG=assets/fluent
-OUT=src
+PALETTE=${1:-dark}
+OUT=${2:-src/$PALETTE}
 TMP=build/render-tmp          # build/ is git-ignored
 mkdir -p "$TMP"
 trap 'rm -rf "$TMP"' EXIT
 
-REST="204,204,204"
-HOT="255,255,255"
-SLATE="146,152,158"   # Metro accent: volume slider knob and level
-TILE="64,67,71"       # darker slate: no-art tile and toggle-on tiles
-LIST="255,255,255"
+eval "$(python3 tools/palette.py "$PALETTE" --shell)"
+REST=$ICON_REST
+HOT=$ICON_HOT
+LIST=$LIST_ICON
 
 # icon <fluent-snake-name> <out.png> <canvas px> <glyph px> <R,G,B> [tile R,G,B]
 icon() {
@@ -50,7 +52,7 @@ button() {
 toggle() {
   icon "$1" "$2-off.png" 400 340 "$REST"
   icon "$1" "$2-hot.png" 400 280 "$HOT"
-  icon "$1" "$2-on.png"  400 320 "$HOT" "$TILE"
+  icon "$1" "$2-on.png"  400 320 "$TILE_ICON" "$TILE"
 }
 
 # Every PNG must be 8-bit RGBA (colour type 6) with no ancillary chunks, like
@@ -101,18 +103,18 @@ L calendar           folder-year.png
 L server             folder-upnp.png
 L arrow_shuffle      folder-shuffle.png
 
-# --- default album art: white glyph on a dark slate tile --------------------
-icon music_note_2 noart.png 1400 700 "$HOT" "$TILE"
+# --- default album art: glyph on a tile ------------------------------------
+icon music_note_2 noart.png 1400 700 "$TILE_ICON" "$TILE"
 
-# --- seek bar (Metro: 20px line, grey track, white progress, ring knob) -----
-magick -size 2000x250 xc:none -fill "rgb(153,153,153)" -draw "rectangle 0,115 1999,134" $PNG_OUT "PNG32:$OUT/seek-track.png"
-magick -size 2000x250 xc:none -fill "rgb(237,237,237)" -draw "rectangle 0,115 1999,134" $PNG_OUT "PNG32:$OUT/seek-progress.png"
-magick -size 136x250 xc:none -fill "rgb(33,33,33)" -stroke white -strokewidth 12 \
+# --- seek bar (Metro: 20px line, grey track, light progress, ring knob) -----
+magick -size 2000x250 xc:none -fill "rgb($TRACK)"    -draw "rectangle 0,115 1999,134" $PNG_OUT "PNG32:$OUT/seek-track.png"
+magick -size 2000x250 xc:none -fill "rgb($PROGRESS)" -draw "rectangle 0,115 1999,134" $PNG_OUT "PNG32:$OUT/seek-progress.png"
+magick -size 136x250 xc:none -fill "rgb($KNOB_FILL)" -stroke "rgb($KNOB_RING)" -strokewidth 12 \
   -draw "circle 68,125 130,125" $PNG_OUT "PNG32:$OUT/seek-knob.png"
 
-# --- volume slider (Metro: light track, slate level, slate bar knob) --------
-magick -size 600x250 xc:none -fill "rgb(235,235,235)" -draw "rectangle 40,115 559,134" $PNG_OUT "PNG32:$OUT/volume-track.png"
-magick -size 600x250 xc:none -fill "rgb($SLATE)"      -draw "rectangle 40,115 559,134" $PNG_OUT "PNG32:$OUT/volume-level.png"
-magick -size 136x250 xc:none -fill "rgb($SLATE)"      -draw "rectangle 34,30 101,219"  $PNG_OUT "PNG32:$OUT/volume-knob.png"
+# --- volume slider: same greys as the buttons and the seek track ------------
+magick -size 600x250 xc:none -fill "rgb($TRACK)"     -draw "rectangle 40,115 559,134" $PNG_OUT "PNG32:$OUT/volume-track.png"
+magick -size 600x250 xc:none -fill "rgb($ICON_REST)" -draw "rectangle 40,115 559,134" $PNG_OUT "PNG32:$OUT/volume-level.png"
+magick -size 136x250 xc:none -fill "rgb($ICON_REST)" -draw "rectangle 34,30 101,219"  $PNG_OUT "PNG32:$OUT/volume-knob.png"
 
 echo "rendered $(ls "$OUT"/*.png | wc -l | tr -d ' ') images into $OUT/"

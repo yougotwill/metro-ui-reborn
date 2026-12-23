@@ -6,24 +6,32 @@ design that the original author re-measured per aspect ratio. The per-canvas
 numbers live in PORTRAIT / LANDSCAPE below; the element structure lives in
 portrait() / landscape().
 
+Also writes skindef.txt from the chosen palette (tools/palette.py).
+
 Output is foobar2000 mobile skin format 2 (UTF-8, LF). Run from anywhere:
-    python3 tools/gen_layouts.py
+    python3 tools/gen_layouts.py [--palette dark|light] [--out DIR] [--name NAME]
 """
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
-SRC = Path(__file__).resolve().parent.parent / "src"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from palette import PALETTES  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+SRC = ROOT / "src" / "dark"
+PALETTE = PALETTES["dark"]
 
 # [volume] and the 'mute' button come from the legacy format 1 designer and are
 # not in the format 2 wiki spec, but both work in format 2 skins (device-tested
 # on Android, Dec 2026). On by default, as in Metro; --no-volume leaves them out.
 WITH_VOLUME = True
 
-# ── Palette (Metro UI Dark) ─────────────────────────────────────────────────
-ART_BG = "15,15,15"      # behind album art
-PANEL_BG = "25,25,25"    # control panel
-TRACK_GREY = "153,153,153"  # seek-track.png colour, for the static live-stream line
+# ── Surface colours (set from the palette in main()) ─────────────────────────
+ART_BG = PALETTE["art_bg"]        # behind album art
+PANEL_BG = PALETTE["panel_bg"]    # control panel
+TRACK_GREY = PALETTE["track"]     # seek-track.png colour, for the static live-stream line
 
 # ── Label content (format 2: skin tags + title formatting) ──────────────────
 # A bare %field% whose tag is missing prints "?" (and $year() of a missing date
@@ -341,20 +349,65 @@ def landscape(name, p):
     L.write(name)
 
 
+# ── skindef.txt ─────────────────────────────────────────────────────────────
+# Browse-page icons (rendered by tools/render_assets.sh)
+SKINDEF_IMAGES = """\
+defaultart: noart.png
+iconplay: play.png
+iconpause: pause.png
+iconmenu: icon-menu.png
+iconlist: icon-list.png
+iconspeaker: icon-speaker.png
+iconsliders: icon-sliders.png
+iconadd: icon-add.png
+iconremove: icon-remove.png
+iconfolder: folder.png
+""" + "".join(f"iconfolder-{k}: folder-{k}.png\n" for k in (
+    "album all artist bits chorus compilation composer genre instrument orchestra "
+    "period playlist rating style title type year upnp shuffle").split())
+
+
+def write_skindef(name: str):
+    """No comments: no known skin puts them in skindef.txt, so we don't either."""
+    p = PALETTE
+    size = lambda f: f.removesuffix(".txt").rsplit("-", 1)[1]          # noqa: E731
+    lines = [
+        "skin-format: 2", f"name: {name}", "author: yougotwill (based on Metro UI by BkunS)",
+        "version: 1.0", f"match-system-theme: {p['theme']}", "",
+        SKINDEF_IMAGES.rstrip("\n"), "",
+        f"backgroundcol: {p['background']}", f"highlightcol: {p['highlight']}", "",
+        f"genericfont: {p['genericfont']}", f"artistfont: {p['artistfont']}",
+        f"titlefont: {p['titlefont']}", f"albumfont: {p['albumfont']}", "",
+        f"font-np-title: {p['np_title']}", f"font-np-detail: {p['np_detail']}",
+        f"font-np-muted: {p['np_muted']}", f"font-np-next: {p['np_next']}",
+        f"font-np-time: {p['np_time']}", "",
+        *(f"skin: {size(f)} {f}" for f in LANDSCAPE), "",
+        *(f"skin: {size(f)} {f}" for f in PORTRAIT),
+    ]
+    (SRC / "skindef.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def main():
     import argparse
-    global SRC, WITH_VOLUME
-    ap = argparse.ArgumentParser(description="Generate Metro UI Reborn layouts")
-    ap.add_argument("--out", type=Path, default=SRC, help="output folder (default: src/)")
+    global SRC, WITH_VOLUME, PALETTE, ART_BG, PANEL_BG, TRACK_GREY
+    ap = argparse.ArgumentParser(description="Generate Metro UI Reborn layouts + skindef")
+    ap.add_argument("--palette", choices=sorted(PALETTES), default="dark")
+    ap.add_argument("--out", type=Path, help="output folder (default: src/<palette>)")
+    ap.add_argument("--name", help="skin name (default: 'Metro UI Reborn (<Palette>)')")
     ap.add_argument("--no-volume", action="store_true",
                     help="leave out the legacy [volume] slider and mute button")
     a = ap.parse_args()
-    SRC, WITH_VOLUME = a.out.resolve(), not a.no_volume
+    PALETTE = PALETTES[a.palette]
+    ART_BG, PANEL_BG, TRACK_GREY = PALETTE["art_bg"], PALETTE["panel_bg"], PALETTE["track"]
+    SRC = (a.out or ROOT / "src" / a.palette).resolve()
+    WITH_VOLUME = not a.no_volume
+    SRC.mkdir(parents=True, exist_ok=True)
     for name, p in PORTRAIT.items():
         portrait(name, p)
     for name, p in LANDSCAPE.items():
         landscape(name, p)
-    print(f"wrote {len(PORTRAIT) + len(LANDSCAPE)} layouts to {SRC}")
+    write_skindef(a.name or f"Metro UI Reborn ({a.palette.capitalize()})")
+    print(f"wrote {len(PORTRAIT) + len(LANDSCAPE)} layouts + skindef ({a.palette}) to {SRC}")
 
 
 if __name__ == "__main__":

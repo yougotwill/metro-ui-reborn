@@ -1,5 +1,5 @@
 skin-format: 2
-name: Metro UI Reborn
+name: Metro UI Reborn (Dark)
 author: yougotwill (based on Metro UI by BkunS)
 version: 1.0
 match-system-theme: black

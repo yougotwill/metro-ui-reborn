@@ -14,11 +14,13 @@ information for internet radio and live streams.
 - [x] Port Metro UI (Dark) 1.6 from the legacy format 1 (`DGC` container) to format 2 (zip),
       keeping its colours and portrait and landscape layouts, with new Fluent UI icons
 - [x] Show useful information for live streams and radio (station, stream title, codec, bitrate)
+- [x] Dark and Light skins built from one source
 - [ ] Add layouts for modern aspect ratios (19.5:9 – 21:9 phones, tablets)
 
 ## Installing (once released)
 
-1. Download `Metro UI Reborn.fbskin`.
+1. Download `Metro UI Reborn (Dark).fbskin` or `Metro UI Reborn (Light).fbskin`. Install both to
+   switch between them on the *Choose skin* page; a skin can't follow the system theme by itself.
 2. Load it in foobar2000 mobile:
    - **iOS:** add the file through Finder / iTunes File Sharing, or the Files app, then choose
      it on the *Choose skin* page.
@@ -28,15 +30,16 @@ information for internet radio and live streams.
 ## Repository layout
 
 ```
-src/                     the skin: skindef.txt, 8 layout .txt files, PNGs (all generated or hand-written)
+src/dark/, src/light/    one skin each: skindef.txt, 8 layout .txt files, PNGs (all generated)
 assets/fluent/           Fluent UI System Icons SVGs (MIT) that the PNGs are rendered from
 tools/
   fetch_icons.sh         download the Fluent SVGs into assets/fluent/
-  render_assets.sh       render every PNG in src/ (ImageMagick 7)
-  gen_layouts.py         write the 8 layout files from Metro's measurements
+  palette.py             every colour for the Dark and Light skins, plus a text contrast check
+  render_assets.sh       render every PNG for a palette into src/<palette>/ (ImageMagick 7)
+  gen_layouts.py         write the 8 layout files and skindef.txt for a palette
   lint.py                check skindef, layouts, image names (case-sensitive), canvas bounds
   preview.py             rough PNG preview of a layout (uses Roboto if installed)
-  build.sh               generate, lint and pack dist/Metro UI Reborn.fbskin
+  build.sh               generate, lint and pack both skins into dist/
 NOTES.md                 research notes on the .fbskin format
 THIRD-PARTY-NOTICES.md   licences of bundled third-party material
 tmp/                     reference skins (git-ignored, not redistributed)
@@ -47,18 +50,19 @@ tmp/                     reference skins (git-ignored, not redistributed)
 Requires Python 3 and `zip`. Re-rendering images also needs ImageMagick 7 (`brew install imagemagick`).
 
 ```sh
-tools/build.sh            # regenerate layouts, lint, pack -> dist/Metro UI Reborn.fbskin
+tools/build.sh            # regenerate layouts + skindef, lint, pack both skins into dist/
 tools/build.sh --render   # also re-render all PNGs from assets/fluent/
 ```
 
-Layout changes go in `tools/gen_layouts.py`, not in the generated `src/*.txt` files.
+Layout changes go in `tools/gen_layouts.py` and colour changes in `tools/palette.py`, never in the
+generated files under `src/`.
 
 Preview a layout without a phone:
 
 ```sh
-python3 tools/preview.py src/portrait-9-16-2250x4000.txt               # -> build/preview/
-python3 tools/preview.py src/landscape-16-9-4000x2250.txt --state stopped
-python3 tools/preview.py src/portrait-9-16-2250x4000.txt --classical --no-next
+python3 tools/preview.py src/dark/portrait-9-16-2250x4000.txt          # -> build/preview/
+python3 tools/preview.py src/light/landscape-16-9-4000x2250.txt --state stopped
+python3 tools/preview.py src/dark/landscape-16-9-4000x2250.txt --radio
 ```
 
 For an accurate render use [fb2km-skin-viewer](https://github.com/JiayuYangX/fb2km-skin-viewer)

@@ -409,6 +409,15 @@ Requested after testing on an Android TV (which uses the landscape 16:9 layout):
 - On a live stream the station is row 3 and its genre row 4, both from the static info set. The
   redundant "Live stream" text was dropped, since "● LIVE" shows by the seek bar.
 
+### 5.2 Dark and Light skins
+
+A skin can't switch themes by itself: `*if` has no theme condition, the skindef holds one set of
+colours, and PNGs have fixed colours. `match-system-theme` only affects the parts of the app the skin
+doesn't draw. So Metro UI Reborn ships **two skins from one source**, like the original Metro UI
+(Dark)/(Light). `tools/palette.py` holds both palettes and checks text contrast (WCAG: 4.5:1 for text,
+3:1 for icons and large text). The renderer and generator write `src/dark/` and `src/light/`, and
+`tools/build.sh` packs both.
+
 ## 6. Working plan / tooling for v2
 
 1. Work in an unpacked folder (`src/`): `skindef.txt`, one `.txt` per subskin, and PNGs.
@@ -478,8 +487,9 @@ Source: https://github.com/microsoft/fluentui-system-icons (MIT, © Microsoft). 
   `fill="#212121"` with the colour we want.
 - **Decided in the v1.0 port:** every state uses the **Regular** glyph, with Metro's own state rules:
   resting = grey 204, pressed = white and slightly smaller, toggle on = white on a dark slate
-  (64,67,71) tile; the no-art tile uses the same dark slate (Metro's lighter slate 146,152,158 is
-  kept for the volume slider). Glyph sizes are tuned in `tools/render_assets.sh` to match Metro's visual size. (`CD` only exists
+  (64,67,71) tile; the no-art tile uses the same dark slate. The volume slider uses the button greys
+  (knob and level = resting icon grey, track = seek track grey). All colours live in
+  `tools/palette.py` (Dark and Light). Glyph sizes are tuned in `tools/render_assets.sh` to match Metro's visual size. (`CD` only exists
   at 16 px, so no-art uses `Music Note 2`.)
 
 | Metro slot | Fluent icon (24 regular) |
