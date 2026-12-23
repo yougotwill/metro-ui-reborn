@@ -425,8 +425,10 @@ Source: https://github.com/microsoft/fluentui-system-icons (MIT, © Microsoft). 
   and a 24 px source gives uneven line weights. **24** is the only size every candidate below has.
   Render with `magick -background none -density N in.svg -resize 500x500 out.png` after replacing
   `fill="#212121"` with the colour we want.
-- Use **Regular** for the resting state and **Filled** for `-hot` and "on" states. That replaces Metro's
-  dim/white image pairs.
+- **Decided in the v1.0 port:** every state uses the **Regular** glyph, with Metro's own state rules:
+  resting = grey 204, pressed = white and slightly smaller, toggle on = white on a slate (146,152,158)
+  tile. Glyph sizes are tuned in `tools/render_assets.sh` to match Metro's visual size. (`CD` only exists
+  at 16 px, so no-art uses `Music Note 2`.)
 
 | Metro slot | Fluent icon (24 regular) |
 |---|---|

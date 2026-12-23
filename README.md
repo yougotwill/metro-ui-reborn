@@ -7,12 +7,12 @@ foobar2000 mobile skin format (`skin-format: 2`, app v1.5+). It keeps the origin
 the portrait and landscape layouts, and adds support for modern screen sizes and better
 information for internet radio and live streams.
 
-> **Status:** work in progress. Nothing to install yet.
+> **Status:** v1.0 port done (format 2, Metro's original 8 layouts). Not yet tested on a device.
 
 ## Goals
 
-- [ ] Port Metro UI (Dark) 1.6 from the legacy format 1 (`DGC` container) to format 2 (zip),
-      keeping its colours, portrait and landscape layouts, and assets
+- [x] Port Metro UI (Dark) 1.6 from the legacy format 1 (`DGC` container) to format 2 (zip),
+      keeping its colours and portrait and landscape layouts, with new Fluent UI icons
 - [ ] Show useful information for live streams and radio (station, stream title, codec, bitrate)
 - [ ] Add layouts for modern aspect ratios (19.5:9 – 21:9 phones, tablets)
 
@@ -28,20 +28,41 @@ information for internet radio and live streams.
 ## Repository layout
 
 ```
-README.md     this file
-NOTES.md      research notes: how .fbskin files, skindef.txt and layout files work
-tmp/          source skins used for reference (git-ignored, not redistributed)
+src/                     the skin: skindef.txt, 8 layout .txt files, PNGs (all generated or hand-written)
+assets/fluent/           Fluent UI System Icons SVGs (MIT) that the PNGs are rendered from
+tools/
+  fetch_icons.sh         download the Fluent SVGs into assets/fluent/
+  render_assets.sh       render every PNG in src/ (ImageMagick 7)
+  gen_layouts.py         write the 8 layout files from Metro's measurements
+  lint.py                check skindef, layouts, image names (case-sensitive), canvas bounds
+  preview.py             rough PNG preview of a layout (uses Roboto if installed)
+  build.sh               generate, lint and pack dist/Metro UI Reborn.fbskin
+NOTES.md                 research notes on the .fbskin format
+THIRD-PARTY-NOTICES.md   licences of bundled third-party material
+tmp/                     reference skins (git-ignored, not redistributed)
 ```
 
 ## Building
 
-A format 2 `.fbskin` is a zip with **stored (uncompressed)** entries:
+Requires Python 3 and `zip`. Re-rendering images also needs ImageMagick 7 (`brew install imagemagick`).
 
 ```sh
-cd src && zip -0 -X -r "../Metro UI Reborn.fbskin" . -x '.*'
+tools/build.sh            # regenerate layouts, lint, pack -> dist/Metro UI Reborn.fbskin
+tools/build.sh --render   # also re-render all PNGs from assets/fluent/
 ```
 
-See [NOTES.md](NOTES.md) for the full format reference.
+Layout changes go in `tools/gen_layouts.py`, not in the generated `src/*.txt` files.
+
+Preview a layout without a phone:
+
+```sh
+python3 tools/preview.py src/portrait-9-16-2250x4000.txt               # -> build/preview/
+python3 tools/preview.py src/landscape-16-9-4000x2250.txt --state stopped
+python3 tools/preview.py src/portrait-9-16-2250x4000.txt --classical --no-next
+```
+
+For an accurate render use [fb2km-skin-viewer](https://github.com/JiayuYangX/fb2km-skin-viewer)
+(Windows) or a real device. See [NOTES.md](NOTES.md) for the full format reference.
 
 ## Special thanks
 
@@ -49,7 +70,7 @@ Metro UI Reborn exists because of the work of these skin designers:
 
 - **BkunS** (*davidsunsbk* on the old foobar2000 mobile forum) designed the original
   **Metro UI** skins: Metro UI (Dark) and (Light) in December 2016, then **Metro UI 2.0**
-  inspired by Windows 10 Groove. The layouts, palette and iconography of this project come from that work.
+  inspired by Windows 10 Groove. The layouts and palette of this project come from that work.
   ([original thread, archived](https://web.archive.org/web/2018/http://forum.foobar2000.com/forum/showthread.php?495-Skin-Metro-UI-(Dark-Theme)))
 - **rxtx** (credited as *"Claude x rxtx"*) designed **Reformation** and **Reformation Onyx (Dark)**,
   the format 2 skins that showed how to handle radio and live streams well.
@@ -58,6 +79,8 @@ Metro UI Reborn exists because of the work of these skin designers:
 
 ## Credits
 
+- Icons: [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) by Microsoft
+  (MIT). See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 - Skin format documentation: the Hydrogenaudio wiki and the foobar2000 mobile Skin Designer guide.
   Full list in [NOTES.md](NOTES.md#references).
 
