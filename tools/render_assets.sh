@@ -34,7 +34,7 @@ icon() {
   local bg="none"; [[ -n $tile ]] && bg="rgb($tile)"
   magick -background none -density "$density" "$TMP/icon.svg" -resize "${glyph}x${glyph}" \
     -gravity center -background "$bg" -extent "${canvas}x${canvas}" \
-    -define png:color-type=6 "$OUT/$out"
+    $PNG_OUT "PNG32:$OUT/$out"
 }
 
 # Glyph sizes are tuned so Fluent's padded 24px grid matches the visual size of
@@ -51,6 +51,11 @@ toggle() {
   icon "$1" "$2-hot.png" 400 280 "$HOT"
   icon "$1" "$2-on.png"  400 320 "$HOT" "$SLATE"
 }
+
+# Every PNG must be 8-bit RGBA (colour type 6) with no ancillary chunks, like
+# the skins known to load on Android. ImageMagick otherwise picks 16-bit,
+# greyscale or 4-bit formats per image, which the app fails to load.
+PNG_OUT="-strip"
 
 mkdir -p "$OUT"
 rm -f "$OUT"/*.png
@@ -99,14 +104,14 @@ L arrow_shuffle      folder-shuffle.png
 icon music_note_2 noart.png 1400 700 "$HOT" "$SLATE"
 
 # --- seek bar (Metro: 20px line, grey track, white progress, ring knob) -----
-magick -size 2000x250 xc:none -fill "rgb(153,153,153)" -draw "rectangle 0,115 1999,134" "$OUT/seek-track.png"
-magick -size 2000x250 xc:none -fill "rgb(237,237,237)" -draw "rectangle 0,115 1999,134" "$OUT/seek-progress.png"
+magick -size 2000x250 xc:none -fill "rgb(153,153,153)" -draw "rectangle 0,115 1999,134" $PNG_OUT "PNG32:$OUT/seek-track.png"
+magick -size 2000x250 xc:none -fill "rgb(237,237,237)" -draw "rectangle 0,115 1999,134" $PNG_OUT "PNG32:$OUT/seek-progress.png"
 magick -size 136x250 xc:none -fill "rgb(33,33,33)" -stroke white -strokewidth 12 \
-  -draw "circle 68,125 130,125" "$OUT/seek-knob.png"
+  -draw "circle 68,125 130,125" $PNG_OUT "PNG32:$OUT/seek-knob.png"
 
 # --- volume slider (Metro: light track, slate level, slate bar knob) --------
-magick -size 600x250 xc:none -fill "rgb(235,235,235)" -draw "rectangle 40,115 559,134" "$OUT/volume-track.png"
-magick -size 600x250 xc:none -fill "rgb($SLATE)"      -draw "rectangle 40,115 559,134" "$OUT/volume-level.png"
-magick -size 136x250 xc:none -fill "rgb($SLATE)"      -draw "rectangle 34,30 101,219"  "$OUT/volume-knob.png"
+magick -size 600x250 xc:none -fill "rgb(235,235,235)" -draw "rectangle 40,115 559,134" $PNG_OUT "PNG32:$OUT/volume-track.png"
+magick -size 600x250 xc:none -fill "rgb($SLATE)"      -draw "rectangle 40,115 559,134" $PNG_OUT "PNG32:$OUT/volume-level.png"
+magick -size 136x250 xc:none -fill "rgb($SLATE)"      -draw "rectangle 34,30 101,219"  $PNG_OUT "PNG32:$OUT/volume-knob.png"
 
 echo "rendered $(ls "$OUT"/*.png | wc -l | tr -d ' ') images into $OUT/"

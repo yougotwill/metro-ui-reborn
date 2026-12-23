@@ -181,11 +181,34 @@ class Lint:
         if depth:
             self.err(name, f"{depth} unclosed *if block(s)")
 
+    def png_format(self, name):
+        """Known-working skins only ship 8-bit RGBA PNGs without extra chunks;
+        16-bit, greyscale or palette PNGs made the skin fail to load on Android."""
+        data = (self.root / name).read_bytes()
+        if data[:8] != b"\x89PNG\r\n\x1a\n":
+            self.err(name, "not a PNG file")
+            return
+        depth, ctype = data[24], data[25]
+        if (depth, ctype) != (8, 6):
+            kind = {0: "greyscale", 2: "RGB", 3: "palette", 4: "greyscale+alpha", 6: "RGBA"}.get(ctype, "?")
+            self.err(name, f"PNG is {depth}-bit {kind}; must be 8-bit RGBA (render with PNG32:)")
+        i, extra = 8, set()
+        while i + 8 <= len(data):
+            n = int.from_bytes(data[i:i + 4], "big")
+            ctype_name = data[i + 4:i + 8].decode("latin1")
+            if ctype_name not in ("IHDR", "IDAT", "IEND"):
+                extra.add(ctype_name)
+            i += 12 + n
+        if extra:
+            self.warn(name, f"PNG has extra chunks {sorted(extra)}")
+
     def run(self):
         layouts, fonts = self.skindef()
         for W, H, name in layouts:
             self.layout(W, H, name, fonts)
         shipped = {p.name for p in self.root.iterdir() if IMG.search(p.name)}
+        for name in sorted(n for n in shipped if n.lower().endswith(".png")):
+            self.png_format(name)
         for unused in sorted(shipped - self.used_images):
             self.warn(unused, "image is never referenced")
         # collapse repeated warnings so the output stays readable
