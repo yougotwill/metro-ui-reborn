@@ -125,12 +125,30 @@ Details and evidence are in NOTES.md (sections 3, 4.1 and 9). The ones that bite
 - Don't edit `LICENSE` (the official CC BY-SA text). Attribution lives in the README and in the skindef
   `author:` line.
 
+## Continuous integration
+
+Two GitHub Actions run on every pull request and on every merge into `main`. `main` is protected, so
+merged PRs are the only commits it receives, and the push trigger re-checks the merged result (and
+any edited squash-merge message). *Commit messages* is a required check; make *Build* required too
+in the branch protection settings.
+
+- **Commit messages** (`.github/workflows/commit-messages.yml`): runs `.githooks/commit-msg` over the new
+  commits.
+- **Build** (`.github/workflows/build.yml`): runs `tools/build.sh` (contrast check, generator spacing
+  assertions, lint, packing), then fails if `src/` differs from the commit (hand-edited or
+  un-regenerated files). It uploads the two `.fbskin` files as the `metro-ui-reborn-skins` artifact
+  (kept 14 days) for device testing. Ubuntu only has ImageMagick 6, so PNG rendering and screenshots
+  aren't checked in CI: render locally and commit the results.
+
+Both workflows use read-only permissions, a timeout (5 and 10 minutes), and cancel superseded runs.
+Standard runners are free for public repos.
+
 ## Git and releases
 
 - **Conventional Commits are required** (https://www.conventionalcommits.org), enforced by
   `.githooks/commit-msg` locally (enable it once per clone with `git config core.hooksPath .githooks`)
   and by the *Commit messages* GitHub Action (`.github/workflows/commit-messages.yml`), which runs the
-  same script on every pull request and on new commits pushed to `main`.
+  same script on every pull request and on commits merged into `main`.
   - Subject: `<type>[(scope)][!]: <description>`, at most 72 characters, imperative and lower-case
     after the colon. The body explains the why.
   - Types: `feat` (new UI or behaviour), `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`
@@ -141,15 +159,21 @@ Details and evidence are in NOTES.md (sections 3, 4.1 and 9). The ones that bite
   - Examples: `feat(portrait): add volume row above the transport`,
     `fix(lint): compare image names case-sensitively`, `docs(notes): record iOS drawing-area findings`.
   - Commits before this rule (up to and including v1.2) use plain summaries; don't rewrite history.
-- Keep commits small and focused. Don't commit `dist/` or built `.fbskin` files. Push only when the
-  owner asks.
+- **`main` is protected: never push to it directly** (GitHub declines the push). Work on a branch
+  named `<type>/<short-description>` (e.g. `ci/build-check`, `feat/tablet-layouts`), push the branch,
+  open a pull request with `gh pr create`, and merge once the required checks pass.
+  - **PR titles must be Conventional Commits too.** A squash merge uses the title as the commit message
+    on `main`.
+  - Push branches and open PRs only when the owner asks; the owner merges or approves merging.
+- Keep commits small and focused. Don't commit `dist/` or built `.fbskin` files.
 - **Release** (owner's go-ahead required):
-  1. Bump `VERSION` in `tools/gen_layouts.py` and the README status line.
-  2. `rm -rf dist build && tools/build.sh --render`, then confirm `git status` is clean (the build must
-     reproduce the committed source).
+  1. On a `release/vX.Y` branch, bump `VERSION` in `tools/gen_layouts.py` and the README status line.
+     Open a PR (`chore(release): vX.Y`) and merge it once the checks pass.
+  2. On the updated `main`: `rm -rf dist build && tools/build.sh --render`, then confirm `git status` is
+     clean (the build must reproduce the committed source).
   3. Copy the skins to `Metro-UI-Reborn-Dark-vX.Y.fbskin` / `Metro-UI-Reborn-Light-vX.Y.fbskin`
      (GitHub mangles spaces and brackets) and write `SHA256SUMS.txt`.
-  4. `git tag -a vX.Y`, push `main` and the tag, then
+  4. Tag the merged commit and push only the tag (`git tag -a vX.Y && git push origin vX.Y`), then
      `gh release create vX.Y --verify-tag --notes-file … <both skins> SHA256SUMS.txt`.
   5. Download the assets and check them against the checksums.
 - Never replace assets in an existing release; publish a new version instead.

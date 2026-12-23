@@ -1,0 +1,47 @@
+name: Build
+
+# Build both skins on every pull request, and again on main after each merge
+# (main is protected, so merged PRs are the only pushes it receives):
+# - tools/build.sh runs the palette contrast check, regenerates every layout
+#   and skindef (with the generator's spacing assertions), lints and packs;
+# - the generated files must match what is committed (no hand edits in src/,
+#   no forgotten regeneration);
+# - the built .fbskin files are uploaded so a PR can be tried on a device.
+# Ubuntu's ImageMagick is version 6 (no `magick`), so PNG re-rendering and
+# screenshots are not checked here; build.sh skips them without ImageMagick 7.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and lint both skins
+        run: tools/build.sh
+
+      - name: Generated files match the commit
+        run: |
+          if ! git diff --exit-code --stat -- src/; then
+            echo "::error::src/ is out of date. Run tools/build.sh and commit the result (never edit src/ by hand)."
+            exit 1
+          fi
+
+      - name: Upload skins
+        uses: actions/upload-artifact@v4
+        with:
+          name: metro-ui-reborn-skins
+          path: dist/*.fbskin
+          retention-days: 14
+          if-no-files-found: error

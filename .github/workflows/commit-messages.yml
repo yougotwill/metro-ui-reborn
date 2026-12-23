@@ -2,6 +2,8 @@ name: Commit messages
 
 # Enforce Conventional Commits with the same script as the local hook
 # (.githooks/commit-msg), so local and CI rules can't drift apart.
+# Runs on every pull request, and on main after each merge (main is protected,
+# so merges are its only pushes); that also catches an edited squash message.
 on:
   pull_request:
   push:
@@ -10,9 +12,15 @@ on:
 permissions:
   contents: read
 
+# a newer push to the same branch or PR cancels the older run
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   conventional-commits:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:

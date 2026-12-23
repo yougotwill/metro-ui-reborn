@@ -140,8 +140,11 @@ python3 tools/preview.py src/dark/landscape-16-9-4000x2250.txt --radio
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org) (for example
 `feat(portrait): …` or `fix(lint): …`). Enable the checking hook once per clone with
-`git config core.hooksPath .githooks`; a GitHub Action checks pull requests and pushes to `main` too.
+`git config core.hooksPath .githooks`; a GitHub Action checks every pull request too.
 See [AGENTS.md](AGENTS.md) for types and scopes.
+
+A second Action builds and lints both skins on every pull request, checks that the generated files in
+`src/` are up to date, and attaches the built `.fbskin` files to the run for testing.
 
 For an accurate render use [fb2km-skin-viewer](https://github.com/JiayuYangX/fb2km-skin-viewer)
 (Windows) or a real device. See [NOTES.md](NOTES.md) for the full format reference and testing notes.
