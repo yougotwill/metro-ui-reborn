@@ -405,7 +405,7 @@ Fifteen layouts:
   skip back / play-pause / skip next (centre), and shuffle, repeat and menu as one evenly spaced
   group (right, ending flush with the seek bar).
 - **Portrait** (redesigned after testing on iOS, Dec 2026): album art on top, then a stack laid out by
-  `plan_portrait()`: seek bar and times · track rows (**centred**, ~8% larger text) · "Next:" ·
+  `plan_portrait()`: seek bar and times · track rows (**centred**, ~18% larger text than landscape-era rows) · "Next:" ·
   mute + volume slider across the width · skip back / play-pause / skip next · shuffle / repeat /
   menu in the same three columns. Spare height is spread evenly between the blocks. If the stack
   doesn't fit, "Next:" is dropped first, then the buttons shrink (not below 70%). Tall phones (19.5:9
@@ -447,6 +447,13 @@ the build. The rules apply to derived and TV layouts too.
   (portrait).
 - The landscape top padding above the rows is 1.5× Metro's original. On 16:9, "Next:" sits about
   halfway between the last row and the control bar.
+- **Portrait home-indicator margin:** on phones taller than 16:9, the bottom button row ends at least
+  4.1% of the screen height above the bottom edge (200 units on 19.5:9), clear of the iPhone
+  home-indicator bar. Before this, the row sat 60 units from the edge and looked squeezed on iOS.
+- **Portrait gaps:** rows → "Next:" stays at the 25-unit minimum, and the other gaps share the spare
+  height.
+- The volume bar images have 15 px of end padding (of 600), and the mute button sits 20 units from the
+  slider box, so the bar visibly starts right after the speaker icon.
 
 ### 5.4 Colours and themes
 

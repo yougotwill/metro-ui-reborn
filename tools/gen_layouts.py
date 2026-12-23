@@ -247,8 +247,16 @@ P_VOL_SIDE = 150                    # extra side padding for the mute + volume r
 P_VOL_GAP = 20                      # mute button to slider box
 
 
-def plan_portrait(H, art):
-    """Fit the stack into the panel; returns sizes, y positions and flags."""
+# Phones taller than 16:9 have a home-indicator bar (iPhone: ~34 of 844 pt,
+# about 4% of the height). Keep the bottom button row clear of it.
+HOME_BAR = 0.041
+
+
+def plan_portrait(H, art, W=2250):
+    """Fit the stack into the panel; returns sizes, y positions and flags.
+
+    Gaps: the one between the track rows and "Next:" stays at the minimum; the
+    others share the spare height evenly."""
     panel = H - art
     k = max(1.0, panel / BASE_PANEL) ** 0.35        # taller screens: everything a bit larger
     z = lambda v: round(v * k)                      # noqa: E731
@@ -257,7 +265,8 @@ def plan_portrait(H, art):
     seek_h, times_gap, times_h = z(SEEK_H), z(TIMES_GAP), z(100)
     fixed = seek_h + times_gap + times_h + rows_h
     buttons = z(P_VOL) + z(P_PLAY) + z(P_TOGGLE)    # one row each
-    min_gap, margin = z(25), z(50)
+    min_gap = 25
+    margin = round(H * HOME_BAR) if H / W > 16 / 9 + 0.01 else z(50)
 
     def need(with_next, kb):
         gaps = 5 if with_next else 4
@@ -270,14 +279,14 @@ def plan_portrait(H, art):
             kb = (panel - need(False, 0.0)) / buttons
     assert kb >= 0.7, f"portrait {H}: buttons would shrink to {kb:.2f}"
     b = lambda v: round(v * k * kb)                 # noqa: E731
-    gaps = 5 if with_next else 4
-    gap = int(min_gap + (panel - need(with_next, kb)) // gaps)
+    spare = panel - need(with_next, kb)
+    gap = int(min_gap + spare // 4)                 # the 4 gaps other than rows -> Next
 
     y = art + seek_h + times_gap + times_h + gap
     plan = dict(k=k, kb=kb, rows=rows, seek_h=seek_h, times_gap=times_gap, times_h=times_h,
-                rows_y=y, with_next=with_next, next_size=z(P_NEXT),
+                rows_y=y, with_next=with_next, next_size=z(P_NEXT), margin=margin,
                 vol=b(P_VOL), skip=b(P_SKIP), play=b(P_PLAY), toggle=b(P_TOGGLE))
-    y += rows_h + gap
+    y += rows_h + (min_gap if with_next else gap)
     if with_next:
         plan["next_y"] = y
         y += z(P_NEXT) + gap
@@ -286,13 +295,13 @@ def plan_portrait(H, art):
     plan["play_y"] = y
     y += plan["play"] + gap
     plan["toggle_y"] = y
-    assert y + plan["toggle"] <= H, f"portrait {H}: stack overflows"
+    assert y + plan["toggle"] + margin <= H, f"portrait {H}: stack overflows its bottom margin"
     return plan
 
 
 def portrait(name, s):
     W, H, art, ax, m, cw = s
-    q = plan_portrait(H, art)
+    q = plan_portrait(H, art, W)
     z = lambda v: round(v * q["k"])                 # noqa: E731
     L = Layout(W, H, name.removesuffix(".txt"))
 
