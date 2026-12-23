@@ -4,9 +4,9 @@ A clean, flat **Metro-style skin for foobar2000 mobile**, in **Dark** and **Ligh
 
 Large album art, clear left-aligned track information and a simple control bar, drawn with
 Microsoft's Fluent UI icons. Built for the current foobar2000 mobile skin format (`skin-format: 2`,
-app v1.5+) and tested on Android TV (with the remote) and iPhone.
+app v1.5+) and tested on Android phones, Android TV (with the remote) and iPhone.
 
-> **Status:** v1.2, tested on Android TV and iPhone. New: a redesigned portrait layout, an iPhone-shaped
+> **Status:** v1.2, tested on Android phones, Android TV and iPhone. New: a redesigned portrait layout, an iPhone-shaped
 > layout, and a TV layout with larger text.
 
 ## Features
@@ -57,7 +57,7 @@ A skin can't follow the system's light/dark setting by itself, so pick the one y
 - [x] Dark and Light skins built from one source
 - [x] Layouts for modern phone aspect ratios (19.5:9, 20:9, 21:9)
 - [x] Dedicated Android TV layout (`-tv`) with larger text
-- [ ] Dedicated tablet layouts (`-tablet`)
+- [ ] Dedicated tablet layouts (`-tablet`): future task; tablets currently use the closest phone shape
 
 ## Repository layout
 

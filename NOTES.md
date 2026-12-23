@@ -2,7 +2,7 @@
 
 Everything learned while building **Metro UI Reborn**: how `.fbskin` files are structured, the skin
 definition, the layout language, how the original Metro UI (Dark) skin is built, and what was learned
-by testing on real devices (an Android TV and an iPhone, Dec 2026).
+by testing on real devices (an Android phone, an Android TV and an iPhone, Dec 2026).
 
 > Legend: **[wiki]** = official Hydrogenaudio wiki (current format 2 spec),
 > **[legacy]** = old Skin Designer docs (format 1), **[viewer]** = behaviour that the
@@ -358,7 +358,9 @@ like tags.
 
 ---
 
-### 4.1 Learned on a real device (Android TV and iPhone, Dec 2026)
+### 4.1 Learned on a real device (Android phone, Android TV and iPhone, Dec 2026)
+
+v1.2 was checked on all three and works as designed.
 
 - **PNGs must be 8-bit RGBA (colour type 6).** Our first builds had a mix of 16-bit RGBA,
   16-bit grey+alpha and 4-bit greyscale PNGs, which ImageMagick picks automatically. The app listed
