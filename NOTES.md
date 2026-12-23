@@ -516,7 +516,9 @@ greys.
 
 `tools/palette.py` (colours + contrast check) → `tools/render_assets.sh` (PNGs from Fluent SVGs) →
 `tools/gen_layouts.py` (8 layouts + skindef.txt, with build-time spacing guards) → `tools/lint.py` →
-`tools/pack.py`. `tools/build.sh` runs it all for both palettes. Never edit files under `src/` by hand.
+`tools/pack.py`. `tools/build.sh` runs it all for both palettes, then `tools/screenshots.sh` refreshes the
+README screenshots (skipped without ImageMagick). Never edit files under `src/` by hand.
+Commit the screenshots along with any UI change: they only change when the rendered UI does.
 
 `tools/lint.py` checks: skindef syntax and referenced images (exact, case-sensitive names), element
 line counts, boxes inside the canvas, balanced `*if`/`*end`, known conditions and button actions,
@@ -553,6 +555,10 @@ geometry and colours, and use a device (or fb2km-skin-viewer on Windows) for the
 - **ImageMagick picks PNG formats per image** (16-bit for SVGs, greyscale or 4-bit for flat shapes).
   Always write `PNG32:out.png` with `-strip`. `-define png:exclude-chunks=all` together with `PNG32:`
   prints "Cannot write image with defined png:bit-depth" warnings; `-strip` alone is enough.
+- **`-strip` doesn't remove `tIME` from a modified PNG.** Re-saving a PNG adds a timestamp chunk, so
+  identical images differ byte-for-byte on every run. Add `-define png:exclude-chunk=tIME,date` for
+  reproducible output (as `tools/screenshots.sh` does). Unlike `exclude-chunks=all`, it gives no
+  warning with `PNG32:`.
 - **SVG rasterising:** set `-density` from the target size (72 × px / 24 for a 24-unit icon) so
   small SVGs aren't upscaled blurry.
 - **Fluent icon sizes vary per icon.** Check that the size you want exists (e.g. `CD` is 16 px only).

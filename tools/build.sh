@@ -3,7 +3,7 @@
 #   dist/Metro UI Reborn (Dark).fbskin
 #   dist/Metro UI Reborn (Light).fbskin
 #
-#   tools/build.sh             regenerate layouts + skindef, lint, pack
+#   tools/build.sh             regenerate layouts + skindef, lint, pack, refresh screenshots
 #   tools/build.sh --render    also re-render all PNGs first (needs ImageMagick)
 #
 # Palettes live in tools/palette.py.
@@ -38,3 +38,10 @@ for p in "${PALETTES[@]}"; do
   "$PY" -c 'import os, sys, zipfile; f = sys.argv[1]
 print(f"built {f} ({os.path.getsize(f) // 1024}K, {len(zipfile.ZipFile(f).namelist())} files)")' "$out"
 done
+
+# README screenshots follow every UI change (needs ImageMagick; skipped without it)
+if command -v magick > /dev/null; then
+  tools/screenshots.sh
+else
+  echo "screenshots: skipped (ImageMagick 7 'magick' not found)"
+fi
