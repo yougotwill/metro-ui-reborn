@@ -10,7 +10,29 @@
 main
 
 *if playing
-*if classical
+*if radio
+
+[label]
+1900,250,2025,100
+left
+[font-np-composer]Live stream$if(%__codec%,  $char(183)  $upper(%__codec%),)$if(%__bitrate%,  $char(183)  %__bitrate% kbps,)
+
+[label]
+1900,350,2025,300
+centered
+[font-np-title]%title%
+
+[label]
+1900,700,2025,150
+centered
+[font-np-artist]$if(%artist%,%artist%,)
+
+[label]
+1900,1025,2025,125
+centered
+[font-np-album][infosource-nowplaying-static]%title%$if(%genre%,  $char(183)  %genre%,)
+
+*elseif classical
 
 [label]
 1900,250,2025,100
@@ -88,6 +110,9 @@ Next: [font-np-next][nexttitle][font-np-muted] - [nextartist]
 25,25,25
 0,2000,4000,1000
 
+*if playing
+*if seekable
+
 [position]
 75,2000,3850,250
 seek-knob.png
@@ -103,6 +128,43 @@ left
 3625,2200,300,100
 right
 [length]
+
+*else
+
+[rectangle]
+153,153,153
+75,2115,3850,20
+
+[label]
+75,2200,300,100
+left
+[font-np-time][currentposition]
+
+[label]
+3625,2200,300,100
+right
+[font-np-time]$char(9679)  LIVE
+
+*end
+*else
+
+[position]
+75,2000,3850,250
+seek-knob.png
+seek-track.png
+seek-progress.png
+
+[label]
+75,2200,300,100
+left
+[font-np-time][currentposition]
+
+[label]
+3625,2200,300,100
+right
+[length]
+
+*end
 
 // ── volume: legacy elements, see WITH_VOLUME ──
 [button]

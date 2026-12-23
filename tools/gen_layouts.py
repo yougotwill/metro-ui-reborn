@@ -23,6 +23,7 @@ WITH_VOLUME = True
 # ── Palette (Metro UI Dark) ─────────────────────────────────────────────────
 ART_BG = "15,15,15"      # behind album art
 PANEL_BG = "25,25,25"    # control panel
+TRACK_GREY = "153,153,153"  # seek-track.png colour, for the static live-stream line
 
 # ── Label content (format 2: skin tags + title formatting) ──────────────────
 # A bare %field% whose tag is missing prints "?" (and $year() of a missing date
@@ -41,6 +42,22 @@ NEXT = "Next: [font-np-next][nexttitle][font-np-muted] - [nextartist]"
 ELAPSED = "[font-np-time][currentposition]"
 LENGTH = "[length]"
 
+# ── Live streams (*if radio) ────────────────────────────────────────────────
+# A stream has two info sets: the static one from the stream headers (station
+# name as %title%, genre) and the dynamic one that changes with every song
+# (%title%/%artist% split from "Artist - Title"). Labels read the dynamic set
+# unless they say [infosource-nowplaying-static]. Radio reuses the four
+# classical rows, so no new coordinates are needed.
+DOT = "  $char(183)  "     # " · " separator, via $char like Reformation's $char(9679)
+RADIO_HEADER = ("[font-np-composer]Live stream"
+                f"$if(%__codec%,{DOT}$upper(%__codec%),)"
+                f"$if(%__bitrate%,{DOT}%__bitrate% kbps,)")
+RADIO_TITLE = TITLE                                   # dynamic: the current song
+RADIO_ARTIST = ARTIST                                 # dynamic: hidden when absent
+RADIO_STATION = ("[font-np-album][infosource-nowplaying-static]%title%"
+                 f"$if(%genre%,{DOT}%genre%,)")       # static: stays put
+LIVE = "[font-np-time]$char(9679)  LIVE"
+
 
 def meta_line() -> str:
     """Landscape 'genre  year' line under the album (Metro: [genre]  [year])."""
@@ -51,6 +68,34 @@ def meta_line() -> str:
     # brackets as skin tags.
     return ("[font-np-album]$if(%genre%,%genre%$if(%date%,  ,),)"
             "$if(%date%,$year(%date%),)")
+
+
+# ── Shared blocks ───────────────────────────────────────────────────────────
+def seek_area(L, x, y, w, times_y):
+    """Seek bar with elapsed/length. A playing stream that can't seek gets a
+    static line, the elapsed (listening) time and a LIVE marker instead.
+    'seekable' is false when stopped too, so it's only tested while playing."""
+    def bar():
+        L.position(x, y, w, 250)
+        L.label(x, times_y, 300, 100, "left", ELAPSED)
+        L.label(x + w - 300, times_y, 300, 100, "right", LENGTH)
+    L.raw("*if playing", "*if seekable", "")
+    bar()
+    L.raw("*else", "")
+    L.rect(TRACK_GREY, x, y + 115, w, 20)      # same band as seek-track.png
+    L.label(x, times_y, 300, 100, "left", ELAPSED)
+    L.label(x + w - 300, times_y, 300, 100, "right", LIVE)
+    L.raw("*end", "*else", "")
+    bar()
+    L.raw("*end", "")
+
+
+def radio_rows(L, x, w, cl):
+    """Live-stream track info on the classical rows (cl)."""
+    L.label(x, cl["composer"][0], w, cl["composer"][1], "left", RADIO_HEADER)
+    L.label(x, cl["title"][0], w, cl["title"][1], "centered", RADIO_TITLE)
+    L.label(x, cl["artist"][0], w, cl["artist"][1], "centered", RADIO_ARTIST)
+    L.label(x, cl["album"][0], w, cl["album"][1], "centered", RADIO_STATION)
 
 
 # ── Element writers ─────────────────────────────────────────────────────────
@@ -147,13 +192,13 @@ def portrait(name, p):
 
     L.comment("control panel + seek bar")
     L.rect(PANEL_BG, 0, art, W, H - art)
-    L.position(m, art, cw, 250)
-    L.label(m, p["times_y"], 300, 100, "left", ELAPSED)
-    L.label(m + cw - 300, p["times_y"], 300, 100, "right", LENGTH)
+    seek_area(L, m, art, cw, p["times_y"])
 
     L.comment("track info")
-    L.raw("*if playing", "*if classical", "")
     cl = p["cl"]
+    L.raw("*if playing", "*if radio", "")
+    radio_rows(L, m, cw, cl)
+    L.raw("*elseif classical", "")
     L.label(m, cl["composer"][0], cw, cl["composer"][1], "left", COMPOSER)
     L.label(m, cl["title"][0], cw, cl["title"][1], "centered", TITLE)
     L.label(m, cl["artist"][0], cw, cl["artist"][1], "centered", ARTIST)
@@ -228,8 +273,10 @@ def landscape(name, p):
     ax, ay, asz = p["art"]
     L.art("main", ax, ay, asz, asz)
 
-    L.raw("*if playing", "*if classical", "")
     cl = p["cl"]
+    L.raw("*if playing", "*if radio", "")
+    radio_rows(L, col, cw, cl)
+    L.raw("*elseif classical", "")
     L.label(col, cl["composer"][0], cw, cl["composer"][1], "left", COMPOSER)
     L.label(col, cl["title"][0], cw, cl["title"][1], "centered", TITLE)
     L.label(col, cl["artist"][0], cw, cl["artist"][1], "centered", ARTIST)
@@ -254,9 +301,7 @@ def landscape(name, p):
 
     L.comment("control panel + seek bar")
     L.rect(PANEL_BG, 0, top, W, H - top)
-    L.position(bx, top, bw, 250)
-    L.label(bx, top + 200, 300, 100, "left", ELAPSED)
-    L.label(bx + bw - 300, top + 200, 300, 100, "right", LENGTH)
+    seek_area(L, bx, top, bw, top + 200)
 
     if WITH_VOLUME:
         L.comment("volume: legacy elements, see WITH_VOLUME")

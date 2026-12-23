@@ -14,6 +14,9 @@ main
 25,25,25
 0,2250,2500,1750
 
+*if playing
+*if seekable
+
 [position]
 125,2250,2250,250
 seek-knob.png
@@ -30,9 +33,68 @@ left
 right
 [length]
 
+*else
+
+[rectangle]
+153,153,153
+125,2365,2250,20
+
+[label]
+125,2440,300,100
+left
+[font-np-time][currentposition]
+
+[label]
+2075,2440,300,100
+right
+[font-np-time]$char(9679)  LIVE
+
+*end
+*else
+
+[position]
+125,2250,2250,250
+seek-knob.png
+seek-track.png
+seek-progress.png
+
+[label]
+125,2440,300,100
+left
+[font-np-time][currentposition]
+
+[label]
+2075,2440,300,100
+right
+[length]
+
+*end
+
 // ── track info ──
 *if playing
-*if classical
+*if radio
+
+[label]
+125,2575,2250,100
+left
+[font-np-composer]Live stream$if(%__codec%,  $char(183)  $upper(%__codec%),)$if(%__bitrate%,  $char(183)  %__bitrate% kbps,)
+
+[label]
+125,2675,2250,250
+centered
+[font-np-title]%title%
+
+[label]
+125,2950,2250,150
+centered
+[font-np-artist]$if(%artist%,%artist%,)
+
+[label]
+125,3125,2250,125
+centered
+[font-np-album][infosource-nowplaying-static]%title%$if(%genre%,  $char(183)  %genre%,)
+
+*elseif classical
 
 [label]
 125,2575,2250,100

@@ -50,10 +50,13 @@ SAMPLE = {
     "nexttitle": "Running Up That Hill", "nextartist": "Kate Bush", "nextalbum": "Hounds of Love",
     "tracknumber": "02", "system_time": "21:45",
 }
-RADIO = dict(SAMPLE, title="Radio Paradise - Main Mix", artist="", album="", composer="",
+# A live stream: the dynamic set follows the song ("Artist - Title" split into
+# %artist%/%title%, no genre); the static set holds the stream headers.
+RADIO = dict(SAMPLE, title="Running Up That Hill", artist="Kate Bush", album="", composer="",
              genre="", date="", year="", length="", __codec="AAC", codec="AAC",
              codeclong="AAC", __bitrate="320", bitrate="320 kbps", __bitspersample="",
-             __encoding="lossy", streamtitle="Kate Bush - Hounds of Love")
+             __encoding="lossy", streamtitle="Radio Paradise - Main Mix")
+RADIO_STATIC = dict(RADIO, title="Radio Paradise - Main Mix", artist="", genre="Eclectic")
 
 
 def read(path: Path) -> str:
@@ -225,7 +228,10 @@ def render(layout: Path, out: Path, width: int, env: dict):
             alt = (p[1] == "playnpause" and playing) or (p[1] in env.get("on", ()))
             place(folder / (p[4] if alt else p[2]), *box)
         elif kind == "label":
-            text, rgb, bold, italic = evaluate(p[2], sd, data)
+            src = data
+            if env.get("radio") and "[infosource-nowplaying-static]" in p[2]:
+                src = RADIO_STATIC
+            text, rgb, bold, italic = evaluate(p[2], sd, src)
             if not text:
                 continue
             x, y, w, h = box
