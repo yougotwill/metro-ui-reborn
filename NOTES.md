@@ -487,6 +487,67 @@ Source: https://github.com/microsoft/fluentui-system-icons (MIT, © Microsoft). 
 | defaultart (no art) | `Music Note 2` on a flat tile |
 | radio / live badge (new) | `Live` |
 
+## 9. Undocumented features: support status in format 2
+
+These come from the legacy format 1 Skin Designer docs or from real skins, and aren't in the
+format 2 wiki page. Update the status as we test them on a device.
+
+**Status:** ✅ Supported = seen working on a device · ⚠️ Loads = a skin using it loads, but we
+haven't seen it render or act · ❓ Untested · ❌ Unsupported = seen failing or ignored.
+**Evidence** should say what was seen, on which device, and when.
+
+### Elements and element options
+
+| Feature | Status | Evidence / notes |
+|---|---|---|
+| `[volume]` slider | ✅ | Metro UI Reborn test G, Android, Dec 2026: renders, changes volume |
+| `[button]` action `mute` | ✅ | Same test: speaker icon toggles mute and shows the muted image |
+| `[image]` | ⚠️ | Reformation uses it (stopped-state artwork) and loads on Android |
+| `[frame]` (1 px outline) | ❓ | Legacy docs only |
+| `[line]` (1 px line) | ❓ | Legacy docs only |
+| `[albumart]` `mainback` (dimmed backdrop) | ❓ | Legacy docs. fb2km-skin-viewer says the 2.x app drops it |
+| `[albumart]` `mainmirrored` (reflection) | ❓ | As above |
+| `mute` 3-image volume levels (`img;img2bar;img1bar`) | ❓ | Legacy docs only |
+| Label flag `noreducesize` | ⚠️ | Reformation uses `centered,noreducesize` and loads |
+
+### Label tags
+
+| Feature | Status | Evidence / notes |
+|---|---|---|
+| `[currentposition]`, `[length]` | ✅ | Seen in Metro UI Reborn on Android; also in the official Black Skin 2023 |
+| `[title] [artist] [album] [composer]` | ✅ | Official Black Skin 2023 (the app's built-in default, seen on device) |
+| `[codeclong] [bitrate]` | ✅ | Official Black Skin 2023 info line |
+| `[nexttitle] [nextartist]` | ⚠️ | Black Skin 2023 and Metro UI Reborn use them; not yet seen on screen |
+| `[remaining]` | ❓ | Legacy docs only |
+| `[volumelbl]` | ❓ | Legacy docs only |
+| `[genre] [year] [conductor]` | ❓ | Legacy docs. We use `%genre%`/`%date%` title formatting instead |
+| `[album artist] [artistmulti] [album artist multi]` | ❓ | Legacy docs only |
+| `[nextalbum]` | ❓ | Legacy docs only |
+| `[rgb-R-G-B]` (dashes, legacy) vs `[rgb-R,G,B]` (wiki) | ❓ | Metro 1.6 used dashes. We use `[font-*]` instead |
+
+### skindef keys and file conventions
+
+| Feature | Status | Evidence / notes |
+|---|---|---|
+| `iconmenu iconlist iconspeaker iconsliders iconadd iconremove` | ⚠️ | In Reformation, Black Skin 2023 and ours; all load. Not yet checked on the browse screens |
+| `color-<name>` declarations | ❓ | Only the fb2km-skin-viewer documents it. We use literal `R,G,B` |
+| Short colour names in elements (`background` → `backgroundcol`) | ⚠️ | Official Black Skin 2023 uses `background` |
+| `//` comment lines in layouts | ✅ | Ours, Reformation and Black Skin 2023 all use them and load |
+| `//` comments in `skindef.txt` | ❓ | No known skin uses them. We avoid them |
+| UTF-8 text files | ✅ | Ours and Reformation (UTF-8) load. The official skins use UTF-16LE + BOM, also fine |
+| Canvas sizes other than 4000 on the long side | ⚠️ | Reformation uses 1125-wide canvases and loads |
+| PNG formats other than 8-bit RGBA | ❌ | 16-bit / greyscale / 4-bit PNGs made the whole skin fall back to Black (section 4.1) |
+| Extra non-skin files in the zip (`LICENSE.txt`) | ❓ | Never isolated (masked by the PNG problem) |
+
+### Title formatting
+
+| Feature | Status | Evidence / notes |
+|---|---|---|
+| Missing `%field%` prints `?` | ✅ (behaviour) | `?` for album, `?0000` for `%genre%$year(%date%)` on Android |
+| `$if()`, `$year()` | ✅ | Metro UI Reborn genre/year line after the fix |
+| `[...]` conditional sections | ❌ (by design) | The skin reads square brackets as its own tags. Use `$if()` |
+| `[infosource-nowplaying-static]` | ⚠️ | Documented in the wiki; Reformation uses it. Step 2 will test it in our layout |
+
 ## References
 
 - Hydrogenaudio wiki — foobar2000 Mobile: Skin file format (official format 2 spec, last edited 27 June 2026):
