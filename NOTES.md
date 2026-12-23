@@ -1,0 +1,401 @@
+# foobar2000 mobile skins — research notes
+
+Notes for building **Metro UI v2**. They cover how `.fbskin` files are structured, the skin
+definition, the layout language, and how the original Metro UI (Dark) skin is built.
+
+> Legend: **[wiki]** = official Hydrogenaudio wiki (current format 2 spec),
+> **[legacy]** = old Skin Designer docs (format 1), **[viewer]** = behaviour that the
+> fb2km-skin-viewer author calibrated against real devices, **[observed]** = seen in
+> real skin files in `tmp/` or in the official 2023 skins.
+
+---
+
+## 1. Two container formats
+
+| | Format 1 (legacy) | Format 2 (current) |
+|---|---|---|
+| Produced by | `Foobar2000MobileSkinDesigner.exe` (Windows) | Any zip tool |
+| Container | Concatenated `DGC` records (proprietary) | **Renamed `.zip`**, entries *stored* (no compression) |
+| Skin definition | `skindef.skindef` | `skindef.txt` (with `skin-format: 2`) |
+| App support | All foobar2000 mobile versions | foobar2000 mobile **v1.5+** (late 2023) |
+| Extras | — | Title formatting in labels, named fonts/colours, `-phone`/`-tablet`/`-tv` subskins, more `*if` conditions, `[infosource-*]` |
+
+**Metro UI (Dark) 1.6 (`tmp/`) is format 1.** The **Reformation Dark** skin here is format 2.
+**v2 should target format 2.**
+
+### 1.1 Legacy `DGC` container layout [observed]
+
+I reverse-engineered this from `Metro UI (Dark).fbskin`. The parse lands exactly on EOF with 249 entries.
+It matches the viewer's description of format 1 as "a run of `DGC` records".
+
+```
+repeat until EOF:
+  char[3]  "DGC"
+  uint8    version         (0x08 in every record seen)
+  uint32le name_length
+  uint32le data_length
+  char[name_length] file name   (ASCII, e.g. "skindef.skindef")
+  byte[data_length] file data   (raw file bytes; PNGs as-is)
+```
+
+Quirks seen in Metro 1.6:
+- Text files (`skindef.skindef`, layout `.txt`) are **UTF-16LE with BOM, CRLF** line endings.
+- The designer writes each image referenced by **each** layout, so the same PNG appears up to
+  8× (that's why the file is 1.9 MB). The last write wins on extract, and the copies are identical.
+- `iconremove.png` is a zero-length entry. It was missing in the source folder.
+
+Minimal extractor (Python, stdlib only):
+
+```python
+import struct, sys, os
+data = open(sys.argv[1], 'rb').read(); out = sys.argv[2]; os.makedirs(out, exist_ok=True)
+pos = 0
+while pos < len(data):
+    assert data[pos:pos+3] == b'DGC'
+    nlen, dlen = struct.unpack_from('<II', data, pos + 4)
+    name = data[pos+12:pos+12+nlen].decode('latin1')
+    open(os.path.join(out, os.path.basename(name)), 'wb').write(data[pos+12+nlen:pos+12+nlen+dlen])
+    pos += 12 + nlen + dlen
+```
+
+(fb2km-skin-viewer's `fbsv --extract skin.fbskin [dir]` handles both formats too.)
+
+### 1.2 Format 2 packaging [wiki][viewer][observed]
+
+- A `.fbskin` is a zip renamed. Use **store mode (no compression)**; images are already compressed.
+  The viewer *requires* stored entries. Both Reformation Dark and the official Black Skin 2023 are 100% `Stored`.
+- One wrapper folder inside the zip is tolerated by the viewer. Flat is safest.
+- Filenames are **case-sensitive**.
+- Text encoding: the official 2023 skins use **UTF-16LE + BOM + CRLF**. Reformation uses
+  **plain UTF-8 / ASCII**, and that works too. UTF-8 is easier to diff, so use it for v2.
+- Pack on macOS/Linux:
+  ```sh
+  cd build/ && zip -0 -X -r "../Metro UI v2.fbskin" . -x '.*'
+  ```
+
+---
+
+## 2. Skin definition (`skindef.txt`)
+
+Each line is `key: value`. Blank lines are ignored. [wiki]
+
+### 2.1 General
+
+```
+skin-format: 2
+name: Metro UI (Dark) v2
+author: ...
+version: 2.0
+match-system-theme: black     # white | black | none — colours for non-skinned UI
+```
+
+### 2.2 Images (non-now-playing screens) [wiki][observed]
+
+PNG or lossless WebP is preferred. JPEG/lossy WebP works but is discouraged. A missing image falls back
+to the built-in Black/White skin.
+
+| Key | Used for |
+|---|---|
+| `defaultart` | Placeholder art when stopped / no art |
+| `iconplay`, `iconpause` | Track-list now-playing indicator |
+| `iconmenu`, `iconlist`, `iconspeaker`, `iconsliders`, `iconadd`, `iconremove` | Toolbar icons |
+| `iconfolder` | Generic folder in browser |
+| `iconfolder-<kind>` | `album all artist bits chorus compilation composer genre instrument orchestra period playlist rating style title type year upnp shuffle` |
+
+Legacy docs say track-list icons should be ≥400×400 with alpha. Metro 1.6 uses 500×500 transport
+icons and 235×235 folder icons.
+
+### 2.3 Colours and fonts [wiki][viewer]
+
+- Colour: `R,G,B` (0–255). Font: `R,G,B` optionally `;bold` or `;italic`.
+- The face and size are not configurable. Size comes from label height, and the app renders Roboto-like system type.
+
+| Key | Meaning |
+|---|---|
+| `backgroundcol` | Background of browse/playlist pages (and default canvas colour) |
+| `highlightcol` | Accent/selection colour (format 2) |
+| `genericfont` | Default text colour, also the fallback for labels with no font tag |
+| `artistfont`, `titlefont`, `albumfont` | List/browse text styles |
+| `font-<name>` | Any number of custom named fonts, used in labels as `[font-<name>]` |
+| `color-<name>` | Named colour, used as `[color-<name>]` in labels or a bare `<name>` in element colour lines [viewer] |
+
+Name resolution [viewer]: `[font-artist]` finds `font-artist` first, then falls back to
+`artistfont`. In element colour lines a bare name resolves as `name`, then `namecol`, then `namefont`,
+so `background` → `backgroundcol` (the official skins use `[rectangle]` + `background`). An **unknown
+name silently becomes `backgroundcol`**, so be careful.
+
+### 2.4 Subskin declarations [wiki]
+
+```
+skin: WWWxHHH[-phone|-tablet|-tv] filename.txt
+```
+
+- `WWWxHHH` is the **virtual canvas** for that layout. Every coordinate in the file must lie within
+  `(0,0)–(WWW,HHH)`. The whole canvas is scaled to the screen.
+- The class suffix defaults to `phone`.
+- Selection: the app first looks at subskins of the device's class and picks the closest **aspect
+  ratio**. If none match, it tries other classes (TV → tablet → phone).
+- Orientation is implied by W>H vs H>W. Provide both if the app can rotate.
+
+Two declaration strategies seen:
+
+| Skin | Canvas strategy |
+|---|---|
+| Metro 1.6 / Black Skin 2023 (legacy) | 8 layouts, long side fixed at **4000**: 16:9, 16:10, 3:2, 4:3 in each orientation |
+| Reformation (format 2) | Short side fixed at **1125** (iPhone pt×3), many modern ratios 9:16 to 9:23, plus 12:16/12:18 `-tablet`, plus "notHSB" variants (`1125x1930`, `1125x2166`) that seem to target screens where the home/status bar area is excluded |
+
+For v2, follow Reformation's approach: modern phones are 19.5:9 to 21:9 and the old set stops at 16:9.
+
+---
+
+## 3. Layout language (subskin `.txt` files)
+
+### 3.1 General syntax
+
+- Each element starts with a header line like `[label]`, followed by a **fixed number of
+  parameter lines** (the parser reads by line count, so do not insert blank lines inside an element).
+- Blank lines between elements are fine.
+- `//` starts a comment line, and trailing `// ...` on parameter lines is tolerated [viewer][observed].
+- Elements paint in file order, so later elements draw on top (painter's algorithm).
+- Box is always `left,top,width,height` in virtual canvas units. The exception is `[line]`, which takes two points.
+- If the layout doesn't cover the canvas, `backgroundcol` shows through [viewer].
+
+### 3.2 Elements
+
+#### `[rectangle]` — filled box
+```
+[rectangle]
+<colour: R,G,B | named colour e.g. background>
+x,y,w,h
+```
+
+#### `[image]` — static picture (PNG with alpha / JPEG / WebP)
+```
+[image]
+file.png
+x,y,w,h
+```
+The image is scaled to the box. Design images at the canvas resolution.
+
+#### `[albumart]`
+```
+[albumart]
+x,y,w,h
+main | next
+```
+- `main` = current track and `next` = next track [wiki].
+- Legacy also had `mainback` (zoomed, desaturated, dimmed backdrop) and `mainmirrored` (fading
+  reflection, ~⅓ height of main). **According to the viewer, the 2.x app drops these.** Don't rely on them.
+- The viewer says art fills the box width at its own aspect ratio and is squeezed only if too tall.
+- Art is only drawn while playing. Pair it with `[image] defaultart` in the `*else` branch (Reformation does this).
+
+#### `[label]` — text
+```
+[label]
+x,y,w,h
+<flags>            left | centered | right  [,noreducesize]
+<content>          one line: literal text, tags, title formatting
+```
+- **Font size is derived from box height.** The viewer calibrates the glyph size to about 0.81 × h.
+- If the text is too wide, it shrinks down to ~50% (legacy docs) / ~0.52 × h (viewer). After that it's
+  truncated with `..`. `noreducesize` disables shrinking.
+- Default colour: `genericfont` (format 2), black (legacy).
+- Labels are always one line.
+
+#### `[button]`
+```
+[button]
+x,y,w,h
+<action>
+<image>          state 1, resting
+<image-hot>      state 1, pressed
+<image2>         state 2 ("alternate"), resting
+<image2-hot>     state 2, pressed
+```
+- Actions [wiki]: `playnpause play pause stop skipnext skipback menu repeat shuffle onetrack stopaftercurrent`.
+  Legacy also had `mute`.
+- State 2 is the alternate image. For `playnpause` it is the *pause* glyph shown while playing.
+  For toggles (`shuffle`, `repeat`), observed skins put **off** in images 1–2 and **on** in images 3–4.
+  Metro used `shuffle.png` (dim) / `shuffle_white*.png` (lit). Reformation inverts the file naming (`-dis` then `-off`), so verify on a device.
+- `-hot` is shown while the finger is down, and the action fires on release. Long-pressing `playnpause` (0.6 s) stops [viewer].
+- Only the first image is required. The others fall back to it [viewer].
+- **Invisible hit zones:** a button with a fully transparent PNG works as a tap target.
+  Reformation puts a transparent `menu` button over the whole metadata block.
+- Legacy `mute` accepted `img;img2bar;img1bar` for volume-level variants.
+
+#### `[position]` — seek bar
+```
+[position]
+x,y,w,h
+knob.png           marker
+inactive.png       track to the RIGHT of the knob (required)
+active.png         progress to the LEFT of the knob (optional)
+```
+Keep the box finger-height and use transparent padding in the PNGs to make the bar look thin
+(legacy tip). Metro uses a 136×250 knob and a 2150×250 bar.
+
+#### `[volume]` (legacy) — volume slider
+Same 3 images as `[position]`. Metro 1.6 uses it in landscape. It isn't in the format 2 wiki; the
+viewer still renders it. **Unverified in the 2.x app; test before relying on it.**
+
+#### `[frame]`, `[line]` (legacy)
+```
+[frame]            [line]
+R,G,B              R,G,B
+x,y,w,h            x1,y1,x2,y2
+```
+A 1-pixel outline / 1-pixel line. "1 pixel" is device pixels, so it's very thin on high-DPI screens.
+A thin `[rectangle]` is more predictable.
+
+### 3.3 Conditionals
+
+```
+*if <cond>
+...
+*elseif <cond>
+...
+*else
+...
+*end
+```
+- Conditions [wiki]: `playing` (true when paused too), `paused`, `next` (a next track exists),
+  `classical` (track looks classical, i.e. has a composer, so it gets the composer-first layout), `radio`, `seekable`.
+- Negate with `not`: `*if not radio`.
+- Conditionals nest. Reformation nests `*if playing` → `*if radio` / `*if seekable`.
+
+### 3.4 Label content
+
+**Style tags** (in-line, apply to the text after them):
+
+| Tag | Effect |
+|---|---|
+| `[b]` … `[-b]` | bold on/off (viewer: medium weight) |
+| `[i]` … `[-i]` | italic on/off |
+| `[rgb-R-G-B]` | colour. Legacy/observed syntax uses **dashes**; the wiki writes `[rgb-R,G,B]` |
+| `[color-name]` | named colour from skindef |
+| `[font-name]` | named font (colour + bold/italic). It **replaces** the current b/i state |
+
+**Info source** (format 2) changes which track later fields read:
+`[infosource-nowplaying]`, `[infosource-nextplaying]`, `[infosource-nowplaying-static]`
+(radio: `%title%` = station name instead of the dynamic stream title).
+
+**Legacy value tags** (still work) [legacy][viewer][observed]:
+`[title] [artist] [album] [album artist] [albumartist] [artistmulti] [album artist multi]
+[composer] [conductor] [genre] [year] [date] [tracknumber] [codec] [codeclong] [bitrate]
+[channels] [samplerate] [filesize] [length] [currentposition] [remaining] [volumelbl]
+[nexttitle] [nextartist] [nextalbum] [streamtitle]`.
+- `[bitrate]` includes " kbps", but `%bitrate%` is a bare number [viewer].
+- `[title]` shows `< not playing >` when nothing is loaded [viewer].
+- `[system_time]`, `[system_time_seconds]` were added in app v2.25 [wiki].
+
+**Title formatting** (format 2): desktop foobar2000 syntax, `%field%` and `$func()`, `[...]`
+conditional sections, `'quoting'`, `$puts/$get`. Examples from Reformation:
+`$upper(%__codec%)`, `%__bitrate%`, `%__bitspersample%`, `%samplerate%`, `%channels%`,
+`%__encoding%`, `$if3(...)`, `$strchr`, `$iflonger`, `$char(9679)`. That's enough to strip
+"(feat. …)" from titles, build "24/96 kHz" strings, and so on. Avoid `[`…`]` conditional sections that look
+like tags.
+
+---
+
+## 4. Rendering and design gotchas
+
+- **Coordinates are virtual.** The canvas is scaled uniformly to the screen, so pick canvas sizes that
+  match real aspect ratios or the layout gets letterboxed or stretched.
+- **Alpha edge bleeding** [legacy]: downscaled PNGs with soft alpha edges can fringe. Prefer hard
+  edges, or design on the actual background colour. Metro's flat style suits hard edges.
+- **Image resolution:** design at canvas scale. A 500×500 icon drawn in a 250-unit box on a 4000-unit
+  canvas is plenty. A 1125-wide canvas maps roughly 1:1 to iPhone pixels.
+- **Status bar / home indicator:** layouts draw full-screen. Leave safe areas at the top and bottom. Reformation's
+  notHSB variants suggest some devices report a canvas without the system bars.
+- Label boxes set font size, so **give metadata labels consistent heights** for typographic rhythm.
+- An unknown colour name falls back to `backgroundcol`, so text drawn with it is invisible on the background.
+- An element with a malformed box is dropped entirely [viewer].
+- Only the Now Playing screen is fully skinnable. Browse/playlist/settings get only colours, icons, and fonts.
+
+---
+
+## 5. Metro UI (Dark) 1.6 — anatomy of the v1 skin
+
+By BkunS, format 1, 8 layouts (4000-unit long side).
+
+**Palette**
+
+| Role | RGB |
+|---|---|
+| `backgroundcol` | 23,23,23 |
+| Art area / top block | 15,15,15 |
+| Control panel block | 25,25,25 |
+| Title text | 235,235,235 |
+| Artist text | 204,204,204 (skindef `artistfont` 200) |
+| Album / meta (italic) | 153,153,153 |
+| Composer / "Not Playing" | 128,128,128 |
+| `genericfont` | 165,165,165 |
+| `titlefont` | 225,225,225 |
+
+**Portrait 9:16 (2250×4000) structure:**
+1. Square full-width album art at the top (0,0,2250,2250).
+2. Panel rectangle below (25,25,25).
+3. Full-width seek bar just under the art, with elapsed time left and length right.
+4. Centred title / artist / album stack. `*if classical` adds an italic composer line on top.
+5. `*if next`: small 200×200 next-track art + "Next: title - artist" label.
+6. Transport row: skipback, playnpause (larger), skipnext, menu.
+
+**Landscape 16:9 (4000×2250):** art on the left (1250²), metadata on the right, and a bottom
+control strip with mute button, `[volume]` slider, transport, shuffle, repeat, and menu.
+
+**Assets:** 500×500 transport icons with `-h` pressed variants. Folder icons are 235×235.
+`noart.png` is 1397². Position images are named by size (`position-2150-250.png`,
+`position-3850-250.png`), with matching volume images.
+
+**Community "Metro UI (Dark) - 2.0"** (in the topklc/fbksin mirror, still format 1) changes:
+- A black header band with a bold "NOW PLAYING" / "NOT PLAYING" label.
+- **Left-aligned** metadata, with artist and album merged: `[artist] · [i][album]`.
+- The seek bar moved down next to the controls, with times flanking it.
+- New icon set (`*New.png`), and shuffle/repeat added to the portrait transport row.
+
+This is a useful reference for the v2 direction. It's closer to the Windows Phone "Metro" look
+(left-aligned type, ALL-CAPS headers).
+
+---
+
+## 6. Working plan / tooling for v2
+
+1. Work in an unpacked folder (`src/`): `skindef.txt`, one `.txt` per subskin, and PNGs.
+2. Port the palette and assets from Metro 1.6. Rename them consistently, and probably regenerate icons as
+   clean hard-edged PNGs at 500 px.
+3. Target format 2: `skin-format: 2`, named fonts (`font-title`, `font-meta`, …), `highlightcol`,
+   `match-system-theme: black`, title-formatting labels, `radio`/`seekable` branches.
+4. Use a modern canvas set (short side 1125: 9:16 … 9:21 portrait, matching landscape, plus `-tablet` 3:4/2:3).
+5. Pack with `zip -0`.
+6. Preview with **fb2km-skin-viewer** (Windows `fbsv.exe`; renders format 1 and 2 and live-reloads).
+   Then test on a real device.
+
+---
+
+## References
+
+- Hydrogenaudio wiki — foobar2000 Mobile: Skin file format (official format 2 spec, last edited 27 June 2026):
+  https://wiki.hydrogenaudio.org/index.php?title=Foobar2000_Mobile:Skin_file_format
+- Hydrogenaudio wiki — Example skins section:
+  https://wiki.hydrogenaudio.org/index.php?title=Foobar2000_Mobile:Skin_file_format#Example_skins
+- Official example skin — Black Skin 2023: https://www.foobar2000.org/downloads/Black%20Skin%202023.fbskin
+- Official example skin — White Skin 2023: https://www.foobar2000.org/downloads/White%20Skin%202023.fbskin
+- fb2km-skin-viewer (previewer; device-calibrated renderer, format 1 + 2 parser):
+  https://github.com/JiayuYangX/fb2km-skin-viewer
+  - README: https://raw.githubusercontent.com/JiayuYangX/fb2km-skin-viewer/master/README.md
+  - Renderer/parser source: https://raw.githubusercontent.com/JiayuYangX/fb2km-skin-viewer/master/web/app.js
+  - Title formatting subset: https://raw.githubusercontent.com/JiayuYangX/fb2km-skin-viewer/master/web/tf.js
+  - Reference used for TF: https://github.com/ystreet/titleformat-rs
+- anonyfoxp/Foobar2000_Skinning (mirror of the legacy Skin Designer guide; elements, labels, buttons, `[volume]`, `mainback`):
+  https://github.com/anonyfoxp/Foobar2000_Skinning
+  - README: https://raw.githubusercontent.com/anonyfoxp/Foobar2000_Skinning/master/README.md
+  - Original forum thread (dead): http://forum.foobar2000.com/forum/showthread.php?114-Skinning/
+  - Legacy Skin Designer (dead links, historical): http://mobile.foobar2000.com/install/Foobar2000MobileSkinDesigner.exe,
+    http://mobile.foobar2000.com/install/SpoonTestSkin.zip, http://mobile.foobar2000.com/install/BlankSkin.zip
+- topklc/fbksin (collection of community `.fbskin` files, incl. Metro UI (Dark) - 2.0, Reformation, Material, Apple, NewMoon):
+  https://github.com/topklc/fbksin
+  - Metro UI (Dark) - 2.0: https://raw.githubusercontent.com/topklc/fbksin/main/Metro%20UI%20(Dark)%20-%202.0.fbskin
+- foobar2000 title formatting reference (desktop syntax used by format 2 labels):
+  https://wiki.hydrogenaudio.org/index.php?title=Foobar2000:Title_Formatting_Reference
+- Local files analysed: `Metro UI (Dark).fbskin` (v1.6, format 1) and `Reformation Dark.fbskin`
+  ("Reformation Onyx" 1.0, format 2) in `tmp/` (git-ignored).
