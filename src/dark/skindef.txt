@@ -52,8 +52,15 @@ skin: 4000x2250 landscape-16-9-4000x2250.txt
 skin: 4000x2500 landscape-16-10-4000x2500.txt
 skin: 4000x2666 landscape-3-2-4000x2666.txt
 skin: 4000x3000 landscape-4-3-4000x3000.txt
+skin: 4875x2250 landscape-19.5-9-4875x2250.txt
+skin: 5000x2250 landscape-20-9-5000x2250.txt
+skin: 5250x2250 landscape-21-9-5250x2250.txt
+skin: 4000x2250-tv landscape-16-9-tv-4000x2250.txt
 
 skin: 2250x4000 portrait-9-16-2250x4000.txt
 skin: 2500x4000 portrait-10-16-2500x4000.txt
 skin: 2666x4000 portrait-2-3-2666x4000.txt
 skin: 3000x4000 portrait-3-4-3000x4000.txt
+skin: 2250x4875 portrait-9-19.5-2250x4875.txt
+skin: 2250x5000 portrait-9-20-2250x5000.txt
+skin: 2250x5250 portrait-9-21-2250x5250.txt

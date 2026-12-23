@@ -1,0 +1,206 @@
+// Metro UI Reborn - portrait-9-19.5-2250x4875 (2250x4875)
+
+// ── album art ──
+[rectangle]
+15,15,15
+0,0,2250,2250
+
+[albumart]
+0,0,2250,2250
+main
+
+// ── control panel + seek bar ──
+[rectangle]
+25,25,25
+0,2250,2250,2625
+
+*if playing
+*if seekable
+
+[position]
+50,2250,2150,306
+seek-knob.png
+seek-track.png
+seek-progress.png
+
+[label]
+50,2648,367,122
+left
+[font-np-time][currentposition]
+
+[label]
+1833,2648,367,122
+right
+[length]
+
+*else
+
+[rectangle]
+153,153,153
+50,2391,2150,24
+
+[label]
+50,2648,367,122
+left
+[font-np-time][currentposition]
+
+[label]
+1833,2648,367,122
+right
+[font-np-time]$char(9679)  LIVE
+
+*end
+*else
+
+[position]
+50,2250,2150,306
+seek-knob.png
+seek-track.png
+seek-progress.png
+
+[label]
+50,2648,367,122
+left
+[font-np-time][currentposition]
+
+[label]
+1833,2648,367,122
+right
+[length]
+
+*end
+
+// ── track info ──
+*if playing
+*if radio
+
+[label]
+50,2835,2150,153
+left
+[font-np-title]%title%
+
+[label]
+50,3067,2150,116
+left
+[font-np-detail]$if(%artist%,%artist%,)
+
+[label]
+50,3263,2150,116
+left
+[font-np-detail][infosource-nowplaying-static]%title%
+
+[label]
+50,3450,2150,116
+left
+[font-np-detail][infosource-nowplaying-static]$if(%genre%,%genre%,)
+
+[label]
+50,3637,2150,116
+left
+[font-np-detail]$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,)
+
+*elseif classical
+
+[label]
+50,2835,2150,153
+left
+[font-np-title]%title%
+
+[label]
+50,3067,2150,116
+left
+[font-np-detail]$if(%artist%%composer%,$if(%artist%,%artist%$if(%composer%,  $char(183)  ,),)$if(%composer%,%composer%,),$if(%album%,%album%,$if(%__codec%%__bitrate%,$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,),)))
+
+[label]
+50,3263,2150,116
+left
+[font-np-detail]$if(%artist%%composer%,$if(%album%,%album%,$if(%__codec%%__bitrate%,$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,),)),$if(%album%,$if(%__codec%%__bitrate%,$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,),),))
+
+[label]
+50,3450,2150,116
+left
+[font-np-detail]$if(%artist%%composer%,$if(%album%,$if(%__codec%%__bitrate%,$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,),),),)
+
+*else
+
+[label]
+50,2835,2150,153
+left
+[font-np-title]%title%
+
+[label]
+50,3067,2150,116
+left
+[font-np-detail]$if(%artist%,%artist%,$if(%album%,%album%,$if(%genre%%date%,$if(%genre%,%genre%$if(%date%,  $char(183)  ,),)$if(%date%,$year(%date%),),$if(%__codec%%__bitrate%,$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,),))))
+
+[label]
+50,3263,2150,116
+left
+[font-np-detail]$if(%artist%,$if(%album%,%album%,$if(%genre%%date%,$if(%genre%,%genre%$if(%date%,  $char(183)  ,),)$if(%date%,$year(%date%),),$if(%__codec%%__bitrate%,$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,),))),$if(%album%,$if(%genre%%date%,$if(%genre%,%genre%$if(%date%,  $char(183)  ,),)$if(%date%,$year(%date%),),$if(%__codec%%__bitrate%,$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,),)),$if(%genre%%date%,$if(%__codec%%__bitrate%,$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,),),)))
+
+[label]
+50,3450,2150,116
+left
+[font-np-detail]$if(%artist%,$if(%album%,$if(%genre%%date%,$if(%genre%,%genre%$if(%date%,  $char(183)  ,),)$if(%date%,$year(%date%),),$if(%__codec%%__bitrate%,$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,),)),$if(%genre%%date%,$if(%__codec%%__bitrate%,$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,),),)),$if(%album%,$if(%genre%%date%,$if(%__codec%%__bitrate%,$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,),),),))
+
+[label]
+50,3637,2150,116
+left
+[font-np-detail]$if(%artist%,$if(%album%,$if(%genre%%date%,$if(%__codec%%__bitrate%,$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,),),),),)
+
+*end
+*else
+
+[label]
+50,2962,2150,245
+left
+[font-np-muted]Not Playing
+
+*end
+
+// ── next track ──
+*if next
+
+[albumart]
+50,3816,245,245
+next
+
+[label]
+356,3877,1844,122
+left
+Next: [font-np-next][nexttitle][font-np-muted] - [nextartist]
+
+*end
+
+// ── transport ──
+[button]
+472,4272,306,306
+skipback
+skipback.png
+skipback-hot.png
+skipback.png
+skipback-hot.png
+
+[button]
+942,4242,367,367
+playnpause
+play.png
+play-hot.png
+pause.png
+pause-hot.png
+
+[button]
+1472,4272,306,306
+skipnext
+skipnext.png
+skipnext-hot.png
+skipnext.png
+skipnext-hot.png
+
+[button]
+1953,4302,245,245
+menu
+menu.png
+menu-hot.png
+menu.png
+menu-hot.png

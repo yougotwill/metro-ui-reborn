@@ -145,8 +145,8 @@ Two declaration strategies seen:
 | Metro 1.6 / Black Skin 2023 (legacy) | 8 layouts, long side fixed at **4000**: 16:9, 16:10, 3:2, 4:3 in each orientation |
 | Reformation (format 2) | Short side fixed at **1125** (iPhone pt×3), many modern ratios 9:16 to 9:23, plus 12:16/12:18 `-tablet`, plus "notHSB" variants (`1125x1930`, `1125x2166`) that seem to target screens where the home/status bar area is excluded |
 
-Metro UI Reborn currently uses the legacy set. Modern phones are 19.5:9 to 21:9, so adding
-Reformation-style canvases is on the roadmap.
+Metro UI Reborn uses the legacy set plus derived 19.5:9, 20:9 and 21:9 canvases and a `-tv` 16:9
+layout (section 5.1).
 
 ---
 
@@ -381,8 +381,20 @@ and `tools/palette.py` (colours); never edit `src/` by hand.
 
 ### 5.1 Layout
 
-Eight canvases with the long side at 4000 units: landscape 16:9, 16:10, 3:2 and 4:3, and the same in
-portrait. With no `-tv` subskins, Android TV uses landscape 16:9.
+Fifteen layouts:
+- **Base (hand-measured, from Metro UI):** landscape and portrait 16:9, 16:10, 3:2 and 4:3, with the long
+  side at 4000 units.
+- **Derived tall phones:** portrait 9:19.5 / 9:20 / 9:21 (2250 × 4875 / 5000 / 5250) from portrait 9:16,
+  and landscape 19.5:9 / 20:9 / 21:9 (4875 / 5000 / 5250 × 2250) from landscape 16:9
+  (`derive_portrait()` / `derive_landscape()`).
+  - Portrait keeps the width, so the art stays a full-width square. Below the art, gaps scale by
+    f = new panel height / old panel height, and element sizes by √f. Sizes grow less than gaps, so
+    nothing that was clear can overlap, and text and buttons grow gently.
+  - Landscape keeps the height. Horizontal positions and stretchable widths (rows, seek bar, volume
+    slider) scale with the width. The art and buttons keep their size, centred where 16:9 puts them.
+- **Android TV:** `landscape-16-9-tv-4000x2250.txt`, declared `4000x2250-tv`. Text and the "Next:" row
+  are 1.2× larger, row spacing is 1.1×, and the controls sit lower to clear the larger times. TVs pick
+  `-tv` subskins first; before this layout, the TV used the phone 16:9 layout.
 
 - **Landscape:** album art on the left. Track rows and the "Next:" row on the right. A full-width
   control bar along the bottom: the seek bar, elapsed/length below it, then mute + volume slider (left),
@@ -417,7 +429,7 @@ Left-aligned rows, defined by `PORTRAIT_ROWS` / `LANDSCAPE_ROWS`:
 ### 5.3 Spacing rules
 
 Each rule is enforced by an assertion in `gen_layouts.py`, so a spacing tweak that breaks it fails
-the build.
+the build. The rules apply to derived and TV layouts too.
 
 - **Times sit below the seek bar's box** (`SEEK_H` + `TIMES_GAP`), outside the TV focus ring.
 - **Controls sit at least 80 units below the times**, and the play button stays on screen.

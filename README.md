@@ -6,7 +6,7 @@ Large album art, clear left-aligned track information and a simple control bar, 
 Microsoft's Fluent UI icons. Built for the current foobar2000 mobile skin format (`skin-format: 2`,
 app v1.5+) and tested on Android TV with remote navigation.
 
-> **Status:** v1.0, tested on Android TV. Layouts for modern phone aspect ratios are next.
+> **Status:** v1.1, tested on Android TV. New: modern phone shapes and a dedicated TV layout.
 
 ## Features
 
@@ -18,7 +18,8 @@ app v1.5+) and tested on Android TV with remote navigation.
   stay visible when song titles arrive), codec · bitrate, and a **● LIVE** marker in place of the seek bar
 - **Next track** preview with its cover art
 - **Volume slider and mute** in landscape, alongside shuffle, repeat and menu
-- Portrait and landscape layouts for 16:9, 16:10, 3:2 and 4:3 screens
+- Portrait and landscape layouts for 16:9, 16:10, 3:2, 4:3 and tall modern phones (19.5:9, 20:9, 21:9)
+- An **Android TV layout** with larger text for viewing from across the room
 - Select the album art (tap, or OK on a TV remote) for foobar2000's full-size cover view
 
 ## Installing
@@ -38,19 +39,20 @@ A skin can't follow the system's light/dark setting by itself, so pick the one y
 - [x] Format 2 skin with Fluent UI icons
 - [x] Live-stream and radio view
 - [x] Dark and Light skins built from one source
-- [ ] Layouts for modern aspect ratios (19.5:9 – 21:9 phones, tablets)
-- [ ] Dedicated Android TV layouts (`-tv`) with larger text for viewing from a distance
+- [x] Layouts for modern phone aspect ratios (19.5:9, 20:9, 21:9)
+- [x] Dedicated Android TV layout (`-tv`) with larger text
+- [ ] Dedicated tablet layouts (`-tablet`)
 
 ## Repository layout
 
 ```
-src/dark/, src/light/    one skin each: skindef.txt, 8 layout .txt files, PNGs (all generated)
+src/dark/, src/light/    one skin each: skindef.txt, 15 layout .txt files, PNGs (all generated)
 assets/fluent/           Fluent UI System Icons SVGs (MIT) that the PNGs are rendered from
 tools/
   fetch_icons.sh         download the Fluent SVGs into assets/fluent/
   palette.py             every colour for the Dark and Light skins, plus a text contrast check
   render_assets.sh       render every PNG for a palette into src/<palette>/ (ImageMagick 7)
-  gen_layouts.py         write the 8 layout files and skindef.txt for a palette
+  gen_layouts.py         write the 15 layout files and skindef.txt for a palette
   lint.py                check skindef, layouts, image names and formats, canvas bounds, tags
   preview.py             rough PNG preview of a layout (uses Roboto if installed)
   pack.py                pack a folder into a .fbskin (stored zip)

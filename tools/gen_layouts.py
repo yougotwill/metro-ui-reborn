@@ -110,21 +110,22 @@ SEEK_H = 250        # seek bar box: tall enough to touch, but on a TV the focus
 TIMES_GAP = 15      # ring covers the whole box, so the times sit just below it
 
 
-def seek_area(L, x, y, w):
+def seek_area(L, x, y, w, seek_h=SEEK_H, times_gap=TIMES_GAP, times_w=300, times_h=100):
     """Seek bar with elapsed/length. A playing stream that can't seek gets a
     static line, the elapsed (listening) time and a LIVE marker instead.
     'seekable' is false when stopped too, so it's only tested while playing."""
-    times_y = y + SEEK_H + TIMES_GAP
+    times_y = y + seek_h + times_gap
     def bar():
-        L.position(x, y, w, SEEK_H)
-        L.label(x, times_y, 300, 100, "left", ELAPSED)
-        L.label(x + w - 300, times_y, 300, 100, "right", LENGTH)
+        L.position(x, y, w, seek_h)
+        L.label(x, times_y, times_w, times_h, "left", ELAPSED)
+        L.label(x + w - times_w, times_y, times_w, times_h, "right", LENGTH)
     L.raw("*if playing", "*if seekable", "")
     bar()
     L.raw("*else", "")
-    L.rect(TRACK_GREY, x, y + 115, w, 20)      # same band as seek-track.png
-    L.label(x, times_y, 300, 100, "left", ELAPSED)
-    L.label(x + w - 300, times_y, 300, 100, "right", LIVE)
+    # same band as seek-track.png: 20/250 of the box, 115/250 from its top
+    L.rect(TRACK_GREY, x, y + round(seek_h * 115 / 250), w, round(seek_h * 20 / 250))
+    L.label(x, times_y, times_w, times_h, "left", ELAPSED)
+    L.label(x + w - times_w, times_y, times_w, times_h, "right", LIVE)
     L.raw("*end", "*else", "")
     bar()
     L.raw("*end", "")
@@ -141,7 +142,7 @@ def check_clear(name, what, y0, rows, limit, gap=40):
     assert bottom + gap <= limit, f"{name}: track rows end at {bottom}, too close to {what} at {limit}"
 
 
-def track_info(L, x, w, y0, rows, idle_y):
+def track_info(L, x, w, y0, rows, idle_y, idle_h=200):
     """Left-aligned track rows: the title, then detail rows filled top-down."""
     def row(i, content):
         dy, h = rows[i]
@@ -163,7 +164,7 @@ def track_info(L, x, w, y0, rows, idle_y):
     L.raw("*else", "")
     collapsing([ARTIST, ALBUM, GENRE_YEAR, FORMAT])
     L.raw("*end", "*else", "")
-    L.label(x, idle_y, w, 200, "left", NOT_PLAYING)
+    L.label(x, idle_y, w, idle_h, "left", NOT_PLAYING)
     L.raw("*end", "")
 
 
@@ -244,9 +245,13 @@ PORTRAIT = {
 
 
 def portrait(name, p):
-    W, H, art, m, cw = p["W"], 4000, p["art"], p["m"], p["cw"]
+    W, H, art, m, cw = p["W"], p.get("H", 4000), p["art"], p["m"], p["cw"]
+    k = p.get("k", 1.0)                       # size scale (derived tall layouts)
+    sz = lambda v: round(v * k)               # noqa: E731
+    rows = p.get("rows", PORTRAIT_ROWS)
     L = Layout(W, H, name.removesuffix(".txt"))
     by = p["btn_y"]
+    skip, play, menu, nxt = sz(250), sz(300), sz(200), sz(200)
 
     L.comment("album art")
     L.rect(ART_BG, 0, 0, W, art)
@@ -254,25 +259,27 @@ def portrait(name, p):
 
     L.comment("control panel + seek bar")
     L.rect(PANEL_BG, 0, art, W, H - art)
-    seek_area(L, m, art, cw)
+    seek_area(L, m, art, cw, sz(SEEK_H), p.get("times_gap", TIMES_GAP), sz(300), sz(100))
 
     L.comment("track info")
-    below = p["next_y"] if p["next_y"] is not None else by - 25   # next row or play button
-    check_clear(name, "the next/transport row", p["rows_y"], PORTRAIT_ROWS, below, gap=5)
-    track_info(L, m, cw, p["rows_y"], PORTRAIT_ROWS, p["idle_y"])
+    play_y = by - (play - skip) // 2          # centred on the skip buttons
+    below = p["next_y"] if p["next_y"] is not None else play_y   # next row or play button
+    check_clear(name, "the next/transport row", p["rows_y"], rows, below, gap=5)
+    track_info(L, m, cw, p["rows_y"], rows, p["idle_y"], sz(200))
 
     if p["next_y"] is not None:
         L.comment("next track")
         L.raw("*if next", "")
-        L.art("next", m, p["next_y"], 200, 200)
-        L.label(m + 250, p["next_y"] + 50, p["next_w"], 100, "left", NEXT)
+        L.art("next", m, p["next_y"], nxt, nxt)
+        L.label(m + nxt + sz(50), p["next_y"] + sz(50), p["next_w"], sz(100), "left", NEXT)
         L.raw("*end", "")
+        assert p["next_y"] + nxt + 5 <= play_y, f"{name}: next row runs into the transport row"
 
     L.comment("transport")
-    L.button("skipback", p["skipback"], by, 250, "skipback")
-    L.button("playnpause", p["play"], by - 25, 300, "play", on="pause")
-    L.button("skipnext", p["skipnext"], by, 250, "skipnext")
-    L.button("menu", p["menu"], by + 25, 200, "menu")   # centred on the skip buttons
+    L.button("skipback", p["skipback"], by, skip, "skipback")
+    L.button("playnpause", p["play"], play_y, play, "play", on="pause")
+    L.button("skipnext", p["skipnext"], by, skip, "skipnext")
+    L.button("menu", p["menu"], by + (skip - menu) // 2, menu, "menu")   # centred on the skip buttons
     L.write(name)
 
 
@@ -304,30 +311,34 @@ LANDSCAPE = {
 
 
 def landscape(name, p):
-    W, H, top, col, cw = 4000, p["H"], p["top"], p["col"], p["cw"]
+    W, H, top, col, cw = p.get("W", 4000), p["H"], p["top"], p["col"], p["cw"]
+    kt = p.get("k", 1.0)                      # text scale (TV layout)
+    tz = lambda v: round(v * kt)              # noqa: E731
+    rows = p.get("rows", LANDSCAPE_ROWS)
     L = Layout(W, H, name.removesuffix(".txt"))
     bx, bw = p["bar"]
     cy = p["ctl_y"]
+    nxt = tz(200)
 
     L.comment("album art + track info")
     L.rect(ART_BG, 0, 0, W, top)
     ax, ay, asz = p["art"]
     L.art("main", ax, ay, asz, asz)
 
-    check_clear(name, "the next row", p["rows_y"], LANDSCAPE_ROWS, p["next_y"])
-    assert p["next_y"] + 200 <= top, f"{name}: next row overflows the art area"
-    track_info(L, col, cw, p["rows_y"], LANDSCAPE_ROWS, p["idle_y"])
+    check_clear(name, "the next row", p["rows_y"], rows, p["next_y"])
+    assert p["next_y"] + nxt <= top, f"{name}: next row overflows the art area"
+    track_info(L, col, cw, p["rows_y"], rows, p["idle_y"], tz(200))
 
     L.comment("next track")
     L.raw("*if next", "")
-    L.art("next", col, p["next_y"], 200, 200)
-    L.label(col + 250, p["next_y"] + 50, p["next_w"], 100, "left", NEXT)
+    L.art("next", col, p["next_y"], nxt, nxt)
+    L.label(col + nxt + tz(50), p["next_y"] + tz(50), p["next_w"], tz(100), "left", NEXT)
     L.raw("*end", "")
 
     L.comment("control panel + seek bar")
     L.rect(PANEL_BG, 0, top, W, H - top)
-    seek_area(L, bx, top, bw)
-    times_bottom = top + SEEK_H + TIMES_GAP + 100
+    seek_area(L, bx, top, bw, SEEK_H, TIMES_GAP, tz(300), tz(100))
+    times_bottom = top + SEEK_H + TIMES_GAP + tz(100)
     assert cy - times_bottom >= 80, f"{name}: controls too close to the times ({cy - times_bottom})"
     assert cy + 275 <= H, f"{name}: play button runs off the bottom"
 
@@ -347,6 +358,77 @@ def landscape(name, p):
     L.toggle("repeat", menu_x - 275, cy, 200, "repeat")
     L.button("menu", menu_x, cy, 200, "menu")
     L.write(name)
+
+
+# ── Derived layouts: modern aspect ratios and Android TV ────────────────────
+# New canvases are computed from an existing layout so its proportions carry over
+# and every later change applies to them too.
+
+def derive_portrait(base: str, ratio: float) -> tuple[str, dict]:
+    """Taller phone (9:ratio) from a portrait layout of the same width.
+
+    The art stays a full-width square; the area below it grows by f. Gaps
+    (positions) scale by f, element sizes by sqrt(f), so spacing keeps its
+    proportions while text and buttons grow more gently. Because sizes grow
+    less than gaps, nothing that was clear in the base layout can overlap."""
+    b = PORTRAIT[base]
+    W, art = b["W"], b["art"]
+    H = round(W * ratio / 9)
+    f = (H - art) / (4000 - art)
+    k = f ** 0.5
+    sz = lambda v: round(v * k)                                     # noqa: E731
+    Y = lambda y: art + round((y - art) * f)                        # noqa: E731
+    cx = lambda x, s0, s: x + s0 // 2 - s // 2                     # noqa: E731  same centre x
+    cy = lambda y, s0, s: Y(y + s0 / 2) - s // 2                   # noqa: E731  scaled centre y
+    skip, play, menu, nxt = sz(250), sz(300), sz(200), sz(200)
+    p = dict(b, H=H, k=k,
+             rows=[(round(dy * f), sz(h)) for dy, h in PORTRAIT_ROWS],
+             rows_y=Y(b["rows_y"]), idle_y=Y(b["idle_y"]),
+             times_gap=round((SEEK_H + TIMES_GAP) * f) - sz(SEEK_H),
+             next_y=cy(b["next_y"], 200, nxt), next_w=b["cw"] - nxt - sz(50),
+             btn_y=cy(b["btn_y"], 250, skip),
+             skipback=cx(b["skipback"], 250, skip), play=cx(b["play"], 300, play),
+             skipnext=cx(b["skipnext"], 250, skip), menu=cx(b["menu"], 200, menu))
+    label = f"{ratio:g}"
+    return f"portrait-9-{label}-{W}x{H}.txt", p
+
+
+def derive_landscape(base: str, ratio: float) -> tuple[str, dict]:
+    """Wider screen (ratio:9) from a landscape layout of the same height.
+
+    Horizontal positions and stretchable widths (track rows, seek bar, volume
+    slider) scale with the width; the art and buttons keep their size, centred
+    where the base layout would put them."""
+    b = LANDSCAPE[base]
+    H = b["H"]
+    W = round(H * ratio / 9)
+    fx = W / 4000
+    X = lambda x: round(x * fx)                                     # noqa: E731
+    cx = lambda x, s: X(x + s / 2) - s // 2                         # noqa: E731
+    (ax, ay, asz), (bx, bw) = b["art"], b["bar"]
+    p = dict(b, W=W, art=(X(ax), ay, asz), col=X(b["col"]), cw=round(b["cw"] * fx),
+             next_w=round(b["next_w"] * fx), bar=(X(bx), round(bw * fx)),
+             vol_w=round(b["vol_w"] * fx),
+             skipback=cx(b["skipback"], 300), play=cx(b["play"], 350),
+             skipnext=cx(b["skipnext"], 300))
+    label = f"{ratio:g}"
+    return f"landscape-{label}-9-{W}x{H}.txt", p
+
+
+for _r in (19.5, 20, 21):
+    _n, _p = derive_portrait("portrait-9-16-2250x4000.txt", _r)
+    PORTRAIT[_n] = _p
+    _n, _p = derive_landscape("landscape-16-9-4000x2250.txt", _r)
+    LANDSCAPE[_n] = _p
+
+# Android TV (-tv): 16:9 with ~20% larger text for viewing from a distance. Row
+# heights scale 1.2, row spacing 1.1, so the rows and "Next:" still fit above
+# the control bar; the controls move down to clear the larger times.
+TV_TEXT = 1.2
+LANDSCAPE["landscape-16-9-tv-4000x2250.txt"] = dict(
+    LANDSCAPE["landscape-16-9-4000x2250.txt"], k=TV_TEXT,
+    rows=[(round(dy * 1.1), round(h * TV_TEXT)) for dy, h in LANDSCAPE_ROWS],
+    rows_y=175, idle_y=425, next_y=1160, next_w=2150 - 240 - 60, ctl_y=1925)
 
 
 # ── skindef.txt ─────────────────────────────────────────────────────────────
@@ -370,7 +452,9 @@ iconfolder: folder.png
 def write_skindef(name: str):
     """No comments: no known skin puts them in skindef.txt, so we don't either."""
     p = PALETTE
-    size = lambda f: f.removesuffix(".txt").rsplit("-", 1)[1]          # noqa: E731
+    def size(f):    # "landscape-16-9-tv-4000x2250.txt" -> "4000x2250-tv"
+        dims = f.removesuffix(".txt").rsplit("-", 1)[1]
+        return dims + ("-tv" if "-tv-" in f else "")
     lines = [
         "skin-format: 2", f"name: {name}", "author: yougotwill (based on Metro UI by BkunS)",
         "version: 1.0", f"match-system-theme: {p['theme']}", "",
