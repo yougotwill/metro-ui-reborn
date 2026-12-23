@@ -389,12 +389,11 @@ and `tools/palette.py` (colours); never edit `src/` by hand.
 Fifteen layouts:
 - **Base (hand-measured, from Metro UI):** landscape and portrait 16:9, 16:10, 3:2 and 4:3, with the long
   side at 4000 units.
-- **Derived tall phones:** portrait 9:19.5 / 9:20 / 9:21 (2250 × 4875 / 5000 / 5250) from portrait 9:16,
-  and landscape 19.5:9 / 20:9 / 21:9 (4875 / 5000 / 5250 × 2250) from landscape 16:9
-  (`derive_portrait()` / `derive_landscape()`).
-  - Portrait keeps the width, so the art stays a full-width square. Below the art, gaps scale by
-    f = new panel height / old panel height, and element sizes by √f. Sizes grow less than gaps, so
-    nothing that was clear can overlap, and text and buttons grow gently.
+- **Tall phones:** portrait 9:19.5 / 9:20 / 9:21 (2250 × 4875 / 5000 / 5250), and landscape 19.5:9 /
+  20:9 / 21:9 (4875 / 5000 / 5250 × 2250) derived from landscape 16:9 (`derive_landscape()`).
+  - Portrait keeps the width, so the art stays a full-width square. All portraits share
+    `plan_portrait()`: sizes scale by (panel height / 1750)^0.35 and the remaining space becomes
+    even gaps. (An earlier version derived tall portraits from 9:16 with gaps × f and sizes × √f.)
   - Landscape keeps the height. Horizontal positions and stretchable widths (rows, seek bar, volume
     slider) scale with the width. The art and buttons keep their size, centred where 16:9 puts them.
 - **Android TV:** `landscape-16-9-tv-4000x2250.txt`, declared `4000x2250-tv`. Text and the "Next:" row
@@ -405,8 +404,14 @@ Fifteen layouts:
   control bar along the bottom: the seek bar, elapsed/length below it, then mute + volume slider (left),
   skip back / play-pause / skip next (centre), and shuffle, repeat and menu as one evenly spaced
   group (right, ending flush with the seek bar).
-- **Portrait:** full-width album art on top, then the seek bar and times, the track rows, "Next:", and
-  skip back / play-pause / skip next / menu. 3:4 portrait has no room for "Next:".
+- **Portrait** (redesigned after testing on iOS, Dec 2026): album art on top, then a stack laid out by
+  `plan_portrait()`: seek bar and times · track rows (**centred**, ~8% larger text) · "Next:" ·
+  mute + volume slider across the width · skip back / play-pause / skip next · shuffle / repeat /
+  menu in the same three columns. Spare height is spread evenly between the blocks. If the stack
+  doesn't fit, "Next:" is dropped first, then the buttons shrink (not below 70%). Tall phones (19.5:9
+  to 21:9) keep "Next:" and full-size buttons. 9:16, 10:16, 2:3 and 3:4 drop "Next:" and use 81%
+  buttons. The two extra button rows, not the text size, are what push "Next:" out there (about 340
+  units short either way).
 - **Live streams** (`*if playing` → `*if not seekable`): the seek bar becomes a static line, with the
   elapsed listening time on the left and **● LIVE** on the right.
 

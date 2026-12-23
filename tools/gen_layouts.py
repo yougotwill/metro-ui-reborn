@@ -102,7 +102,7 @@ LIVE = "[font-np-time]$char(9679)  LIVE"
 #   music:     title | artist          | album   | genre·year | codec·bitrate
 #   radio:     title | artist          | station | genre      | codec·bitrate
 #   classical: title | artist·composer | album   | codec·bitrate
-PORTRAIT_ROWS = [(0, 125), (155, 95), (285, 95), (410, 95), (535, 95)]
+PORTRAIT_ROWS = [(0, 135), (165, 103), (298, 103), (431, 103), (564, 103)]
 LANDSCAPE_ROWS = [(0, 150), (210, 110), (380, 110), (550, 110), (720, 110)]
 
 
@@ -143,11 +143,11 @@ def check_clear(name, what, y0, rows, limit, gap=40):
     assert bottom + gap <= limit, f"{name}: track rows end at {bottom}, too close to {what} at {limit}"
 
 
-def track_info(L, x, w, y0, rows, idle_y, idle_h=200):
-    """Left-aligned track rows: the title, then detail rows filled top-down."""
+def track_info(L, x, w, y0, rows, idle_y, idle_h=200, align="left"):
+    """Track rows: the title, then detail rows filled top-down."""
     def row(i, content):
         dy, h = rows[i]
-        L.label(x, y0 + dy, w, h, "left", content)
+        L.label(x, y0 + dy, w, h, align, content)
 
     def collapsing(items):
         row(0, TITLE)
@@ -165,7 +165,7 @@ def track_info(L, x, w, y0, rows, idle_y, idle_h=200):
     L.raw("*else", "")
     collapsing([ARTIST, ALBUM, GENRE_YEAR, FORMAT])
     L.raw("*end", "*else", "")
-    L.label(x, idle_y, w, idle_h, "left", NOT_PLAYING)
+    L.label(x, idle_y, w, idle_h, align, NOT_PLAYING)
     L.raw("*end", "")
 
 
@@ -222,65 +222,120 @@ class Layout:
 
 
 # ── Portrait ────────────────────────────────────────────────────────────────
-# m = side margin, cw = content width, art = album art square, ax = art x,
-# rows_y = top of the five track rows (see PORTRAIT_ROWS). Other values
-# transcribed from Metro UI (Dark) 1.6.
-PORTRAIT = {
-    "portrait-9-16-2250x4000.txt": dict(
-        W=2250, art=2250, ax=0, m=50, cw=2150, rows_y=2640,
-        idle_y=2725, next_y=3275, next_w=1900,
-        btn_y=3575, skipback=500, play=975, skipnext=1500, menu=1975),
-    "portrait-10-16-2500x4000.txt": dict(
-        W=2500, art=2250, ax=125, m=125, cw=2250, rows_y=2640,
-        idle_y=2725, next_y=3275, next_w=2000,
-        btn_y=3575, skipback=600, play=1100, skipnext=1650, menu=2175),
-    "portrait-2-3-2666x4000.txt": dict(
-        W=2666, art=2250, ax=208, m=208, cw=2250, rows_y=2640,
-        idle_y=2725, next_y=3300, next_w=2000,
-        btn_y=3575, skipback=683, play=1183, skipnext=1733, menu=2258),
-    "portrait-3-4-3000x4000.txt": dict(
-        W=3000, art=2500, ax=250, m=250, cw=2500, rows_y=2890,
-        idle_y=2975, next_y=None, next_w=None,          # 3:4 has no room for "next"
-        btn_y=3550, skipback=800, play=1350, skipnext=1950, menu=2550),
+# Portrait is a vertical stack below a square album art, laid out to fit:
+#   seek bar + times | track rows (centred) | Next: (if room) | mute + volume |
+#   skip back / play / skip next | shuffle / repeat / menu (same columns)
+# Spare height is spread evenly between the blocks. If the stack doesn't fit,
+# "Next:" is dropped first, then the buttons shrink (not below 70%).
+# Screens: (W, H, art size, art x, side margin, content width).
+PORTRAIT_SCREENS = {
+    "portrait-9-16-2250x4000.txt": (2250, 4000, 2250, 0, 50, 2150),
+    "portrait-10-16-2500x4000.txt": (2500, 4000, 2250, 125, 125, 2250),
+    "portrait-2-3-2666x4000.txt": (2666, 4000, 2250, 208, 208, 2250),
+    "portrait-3-4-3000x4000.txt": (3000, 4000, 2250, 375, 250, 2500),
+    "portrait-9-19.5-2250x4875.txt": (2250, 4875, 2250, 0, 50, 2150),
+    "portrait-9-20-2250x5000.txt": (2250, 5000, 2250, 0, 50, 2150),
+    "portrait-9-21-2250x5250.txt": (2250, 5250, 2250, 0, 50, 2150),
 }
+PORTRAIT = PORTRAIT_SCREENS         # names used for the skindef's skin: lines
+
+BASE_PANEL = 1750                   # panel height of the 9:16 layout, sizes scale from it
+P_VOL, P_SKIP, P_PLAY, P_TOGGLE, P_NEXT = 200, 250, 300, 200, 200
+P_COLUMN = 500                      # centre-to-centre spacing of the button columns
+P_IDLE = 215                        # "Not Playing" (rows' font was raised ~8%)
 
 
-def portrait(name, p):
-    W, H, art, m, cw = p["W"], p.get("H", 4000), p["art"], p["m"], p["cw"]
-    k = p.get("k", 1.0)                       # size scale (derived tall layouts)
-    sz = lambda v: round(v * k)               # noqa: E731
-    rows = p.get("rows", PORTRAIT_ROWS)
+def plan_portrait(H, art):
+    """Fit the stack into the panel; returns sizes, y positions and flags."""
+    panel = H - art
+    k = max(1.0, panel / BASE_PANEL) ** 0.35        # taller screens: everything a bit larger
+    z = lambda v: round(v * k)                      # noqa: E731
+    rows = [(z(dy), z(h)) for dy, h in PORTRAIT_ROWS]
+    rows_h = rows[-1][0] + rows[-1][1]
+    seek_h, times_gap, times_h = z(SEEK_H), z(TIMES_GAP), z(100)
+    fixed = seek_h + times_gap + times_h + rows_h
+    buttons = z(P_VOL) + z(P_PLAY) + z(P_TOGGLE)    # one row each
+    min_gap, margin = z(25), z(50)
+
+    def need(with_next, kb):
+        gaps = 5 if with_next else 4
+        return fixed + (z(P_NEXT) if with_next else 0) + buttons * kb + margin + min_gap * gaps
+
+    with_next, kb = True, 1.0
+    if need(True, 1.0) > panel:
+        with_next = False
+        if need(False, 1.0) > panel:
+            kb = (panel - need(False, 0.0)) / buttons
+    assert kb >= 0.7, f"portrait {H}: buttons would shrink to {kb:.2f}"
+    b = lambda v: round(v * k * kb)                 # noqa: E731
+    gaps = 5 if with_next else 4
+    gap = int(min_gap + (panel - need(with_next, kb)) // gaps)
+
+    y = art + seek_h + times_gap + times_h + gap
+    plan = dict(k=k, kb=kb, rows=rows, seek_h=seek_h, times_gap=times_gap, times_h=times_h,
+                rows_y=y, with_next=with_next, next_size=z(P_NEXT),
+                vol=b(P_VOL), skip=b(P_SKIP), play=b(P_PLAY), toggle=b(P_TOGGLE))
+    y += rows_h + gap
+    if with_next:
+        plan["next_y"] = y
+        y += z(P_NEXT) + gap
+    plan["vol_y"] = y
+    y += plan["vol"] + gap
+    plan["play_y"] = y
+    y += plan["play"] + gap
+    plan["toggle_y"] = y
+    assert y + plan["toggle"] <= H, f"portrait {H}: stack overflows"
+    return plan
+
+
+def portrait(name, s):
+    W, H, art, ax, m, cw = s
+    q = plan_portrait(H, art)
+    z = lambda v: round(v * q["k"])                 # noqa: E731
     L = Layout(W, H, name.removesuffix(".txt"))
-    by = p["btn_y"]
-    skip, play, menu, nxt = sz(250), sz(300), sz(200), sz(200)
 
     L.comment("album art")
     L.rect(ART_BG, 0, 0, W, art)
-    L.art("main", p["ax"], 0, art, art)
+    L.art("main", ax, 0, art, art)
 
     L.comment("control panel + seek bar")
     L.rect(PANEL_BG, 0, art, W, H - art)
-    seek_area(L, m, art, cw, sz(SEEK_H), p.get("times_gap", TIMES_GAP), sz(300), sz(100))
+    seek_area(L, m, art, cw, q["seek_h"], q["times_gap"], z(300), q["times_h"])
 
-    L.comment("track info")
-    play_y = by - (play - skip) // 2          # centred on the skip buttons
-    below = p["next_y"] if p["next_y"] is not None else play_y   # next row or play button
-    check_clear(name, "the next/transport row", p["rows_y"], rows, below, gap=5)
-    track_info(L, m, cw, p["rows_y"], rows, p["idle_y"], sz(200))
+    L.comment("track info (centred)")
+    rows_h = q["rows"][-1][0] + q["rows"][-1][1]
+    idle_h = z(P_IDLE)
+    track_info(L, m, cw, q["rows_y"], q["rows"], q["rows_y"] + (rows_h - idle_h) // 2,
+               idle_h, align="centered")
 
-    if p["next_y"] is not None:
+    if q["with_next"]:
+        n, ny = q["next_size"], q["next_y"]
         L.comment("next track")
         L.raw("*if next", "")
-        L.art("next", m, p["next_y"], nxt, nxt)
-        L.label(m + nxt + sz(50), p["next_y"] + sz(50), p["next_w"], sz(100), "left", NEXT)
+        L.art("next", m, ny, n, n)
+        L.label(m + n + z(50), ny + (n - z(100)) // 2, cw - n - z(50), z(100), "left", NEXT)
         L.raw("*end", "")
-        assert p["next_y"] + nxt + 5 <= play_y, f"{name}: next row runs into the transport row"
 
+    if WITH_VOLUME:
+        v = q["vol"]
+        L.comment("volume: mute + slider across the width (legacy elements, see WITH_VOLUME)")
+        L.button("mute", m, q["vol_y"], v, "volume", on="mute")
+        sx = m + v + z(75)
+        L.volume(sx, q["vol_y"], m + cw - sx, v)
+
+    # three button columns centred on the canvas
+    cx = W // 2
+    cols = [cx - z(P_COLUMN), cx, cx + z(P_COLUMN)]
+    py, pz, sk, tg = q["play_y"], q["play"], q["skip"], q["toggle"]
     L.comment("transport")
-    L.button("skipback", p["skipback"], by, skip, "skipback")
-    L.button("playnpause", p["play"], play_y, play, "play", on="pause")
-    L.button("skipnext", p["skipnext"], by, skip, "skipnext")
-    L.button("menu", p["menu"], by + (skip - menu) // 2, menu, "menu")   # centred on the skip buttons
+    L.button("skipback", cols[0] - sk // 2, py + (pz - sk) // 2, sk, "skipback")
+    L.button("playnpause", cols[1] - pz // 2, py, pz, "play", on="pause")
+    L.button("skipnext", cols[2] - sk // 2, py + (pz - sk) // 2, sk, "skipnext")
+    L.comment("shuffle / repeat / menu under the transport")
+    ty = q["toggle_y"]
+    L.toggle("shuffle", cols[0] - tg // 2, ty, tg, "shuffle")
+    L.toggle("repeat", cols[1] - tg // 2, ty, tg, "repeat")
+    L.button("menu", cols[2] - tg // 2, ty, tg, "menu")
     L.write(name)
 
 
@@ -365,35 +420,6 @@ def landscape(name, p):
 # New canvases are computed from an existing layout so its proportions carry over
 # and every later change applies to them too.
 
-def derive_portrait(base: str, ratio: float) -> tuple[str, dict]:
-    """Taller phone (9:ratio) from a portrait layout of the same width.
-
-    The art stays a full-width square; the area below it grows by f. Gaps
-    (positions) scale by f, element sizes by sqrt(f), so spacing keeps its
-    proportions while text and buttons grow more gently. Because sizes grow
-    less than gaps, nothing that was clear in the base layout can overlap."""
-    b = PORTRAIT[base]
-    W, art = b["W"], b["art"]
-    H = round(W * ratio / 9)
-    f = (H - art) / (4000 - art)
-    k = f ** 0.5
-    sz = lambda v: round(v * k)                                     # noqa: E731
-    Y = lambda y: art + round((y - art) * f)                        # noqa: E731
-    cx = lambda x, s0, s: x + s0 // 2 - s // 2                     # noqa: E731  same centre x
-    cy = lambda y, s0, s: Y(y + s0 / 2) - s // 2                   # noqa: E731  scaled centre y
-    skip, play, menu, nxt = sz(250), sz(300), sz(200), sz(200)
-    p = dict(b, H=H, k=k,
-             rows=[(round(dy * f), sz(h)) for dy, h in PORTRAIT_ROWS],
-             rows_y=Y(b["rows_y"]), idle_y=Y(b["idle_y"]),
-             times_gap=round((SEEK_H + TIMES_GAP) * f) - sz(SEEK_H),
-             next_y=cy(b["next_y"], 200, nxt), next_w=b["cw"] - nxt - sz(50),
-             btn_y=cy(b["btn_y"], 250, skip),
-             skipback=cx(b["skipback"], 250, skip), play=cx(b["play"], 300, play),
-             skipnext=cx(b["skipnext"], 250, skip), menu=cx(b["menu"], 200, menu))
-    label = f"{ratio:g}"
-    return f"portrait-9-{label}-{W}x{H}.txt", p
-
-
 def derive_landscape(base: str, ratio: float) -> tuple[str, dict]:
     """Wider screen (ratio:9) from a landscape layout of the same height.
 
@@ -417,8 +443,6 @@ def derive_landscape(base: str, ratio: float) -> tuple[str, dict]:
 
 
 for _r in (19.5, 20, 21):
-    _n, _p = derive_portrait("portrait-9-16-2250x4000.txt", _r)
-    PORTRAIT[_n] = _p
     _n, _p = derive_landscape("landscape-16-9-4000x2250.txt", _r)
     LANDSCAPE[_n] = _p
 
