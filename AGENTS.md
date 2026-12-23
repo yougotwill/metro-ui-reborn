@@ -129,8 +129,8 @@ Details and evidence are in NOTES.md (sections 3, 4.1 and 9). The ones that bite
 
 Two GitHub Actions run on every pull request and on every merge into `main`. `main` is protected, so
 merged PRs are the only commits it receives, and the push trigger re-checks the merged result (and
-any edited squash-merge message). *Commit messages* is a required check; make *Build* required too
-in the branch protection settings.
+any edited squash-merge message). Both *Commit messages* and *Build* are required checks, so a PR
+can't merge until both pass.
 
 - **Commit messages** (`.github/workflows/commit-messages.yml`): runs `.githooks/commit-msg` over the new
   commits.
