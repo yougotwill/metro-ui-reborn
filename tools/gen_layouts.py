@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from palette import PALETTES  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
+AUTHOR = "William Grant (yougotwill), based on Metro UI by BkunS"
 VERSION = "1.2"   # shown in the app's skin list; keep in step with the README status
 SRC = ROOT / "src" / "dark"
 PALETTE = PALETTES["dark"]
@@ -536,7 +537,7 @@ def write_skindef(name: str):
         dims = f.removesuffix(".txt").rsplit("-", 1)[1]
         return dims + ("-tv" if "-tv-" in f else "")
     lines = [
-        "skin-format: 2", f"name: {name}", "author: yougotwill (based on Metro UI by BkunS)",
+        "skin-format: 2", f"name: {name}", f"author: {AUTHOR}",
         f"version: {VERSION}", f"match-system-theme: {p['theme']}", "",
         SKINDEF_IMAGES.rstrip("\n"), "",
         f"backgroundcol: {p['background']}", f"highlightcol: {p['highlight']}", "",

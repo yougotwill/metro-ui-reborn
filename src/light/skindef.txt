@@ -1,6 +1,6 @@
 skin-format: 2
 name: Metro UI Reborn (Light)
-author: yougotwill (based on Metro UI by BkunS)
+author: William Grant (yougotwill), based on Metro UI by BkunS
 version: 1.2
 match-system-theme: white
 

@@ -6,6 +6,8 @@ Large album art, clear track information and simple controls, drawn with
 Microsoft's Fluent UI icons. Built for the current foobar2000 mobile skin format (`skin-format: 2`,
 app v1.5+) and tested on Android phones, Android TV (with the remote) and iPhone.
 
+By **William Grant** ([yougotwill](https://github.com/yougotwill)).
+
 > **Status:** v1.2, tested on Android phones, Android TV and iPhone. New: a redesigned portrait layout, an iPhone-shaped
 > layout, and a TV layout with larger text.
 
@@ -154,6 +156,8 @@ For an accurate render use [fb2km-skin-viewer](https://github.com/JiayuYangX/fb2
   Full list in [NOTES.md](NOTES.md#references).
 
 ## Licence
+
+Copyright © 2026 William Grant.
 
 Metro UI Reborn is licensed under
 [Creative Commons Attribution-ShareAlike 4.0 International](LICENSE) (CC BY-SA 4.0).

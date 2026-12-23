@@ -613,6 +613,8 @@ geometry and colours, and use a device (or fb2km-skin-viewer on Windows) for the
   rewrite any title-formatting we take from it ourselves rather than copy it.
 
 ### Licence for this project
+- Copyright © 2026 **William Grant** (GitHub: yougotwill). The skindef `author:` line reads
+  "William Grant (yougotwill), based on Metro UI by BkunS".
 - **CC BY-SA 4.0** (`LICENSE`) for everything created for Metro UI Reborn: layouts, title
   formatting, rendered artwork and docs. Bundled Fluent icons stay MIT (`THIRD-PARTY-NOTICES.md`).
 - Metro UI Reborn began as a port of BkunS's unlicensed Metro UI and keeps its dark palette. That
