@@ -372,6 +372,43 @@ This is a useful reference for the v2 direction. It's closer to the Windows Phon
 
 ---
 
+## 7. Provenance and licensing
+
+### Metro UI — BkunS / davidsunsbk
+- `skindef` author is **BkunS**. The original threads on the (now offline) foobar2000 mobile
+  forum were posted by **davidsunsbk**:
+  - #495 "Skin: Metro UI (Dark Theme)", 4 Dec 2016: "the first skin I've ever made". The author says
+    the icons were replaced "with the ones designed for Windows 10". It was later updated for app v1.0.55.
+  - #501 "Skin: Metro UI (Light Theme)", 14 Dec 2016.
+  - #595 "Skins: Metro UI 2.0 (both light and dark themes)", 26 Dec 2016: "to look more like
+    Windows 10 Groove".
+- **No licence was ever stated.** The closest thing is post #10 in thread #495 (20 Aug 2017), where the
+  author shared the 1.0 raw files on request and wrote: *"Feel free to share your modification
+  version as well."* That is informal permission to modify and share. It is **not** a licence, and it
+  doesn't let us relicense their work.
+- GitHub has a user `BkunS` (created 2015, 19 repos, all web/dev projects, no skins). **It is not
+  confirmed to be the same person.**
+- Later re-uploads (Hydrogenaudio topics 120083 and 120199, topklc/fbksin, lexterror/AlienCat) are
+  preservation mirrors with no licence. Their uploaders say they aren't the author.
+- **Icon caveat:** the icons are described as Windows 10 designs, likely traced from Microsoft's
+  Segoe MDL2 Assets glyphs. Microsoft's font licence doesn't allow redistributing those as artwork,
+  so we shouldn't ship them under an open licence. Plan: redraw them, or swap in
+  **Microsoft Fluent UI System Icons** (MIT licence, same design language).
+
+### Reformation / Reformation Onyx — "Claude x rxtx"
+- `skindef` author: `Claude x rxtx`, v1.0, format 2. The name suggests rxtx made it with
+  Claude. The only public copy found is `topklc/fbksin`, uploaded 3 Aug 2026.
+- No forum thread, repo or licence found. The GitHub user `rxtx` belongs to the RXTX Java
+  serial-port library and is almost certainly unrelated.
+- We use Reformation **only as a reference** for what radio/live-stream information to show. We'll
+  rewrite any title-formatting we take from it ourselves rather than copy it.
+
+### Licence for this project
+- Decided: **CC BY-SA 4.0** (`LICENSE`) for everything we write ourselves: new layouts,
+  title-formatting, docs and redrawn icons.
+- Ported Metro UI layouts and palette are derived from BkunS's unlicensed work. We should credit them
+  prominently, say plainly that those parts aren't ours to relicense, and replace the Microsoft-derived icons.
+
 ## References
 
 - Hydrogenaudio wiki — foobar2000 Mobile: Skin file format (official format 2 spec, last edited 27 June 2026):
@@ -395,6 +432,19 @@ This is a useful reference for the v2 direction. It's closer to the Windows Phon
 - topklc/fbksin (collection of community `.fbskin` files, incl. Metro UI (Dark) - 2.0, Reformation, Material, Apple, NewMoon):
   https://github.com/topklc/fbksin
   - Metro UI (Dark) - 2.0: https://raw.githubusercontent.com/topklc/fbksin/main/Metro%20UI%20(Dark)%20-%202.0.fbskin
+- Original Metro UI threads by davidsunsbk (old foobar2000 mobile forum, Wayback Machine):
+  - Dark Theme (#495): https://web.archive.org/web/2018/http://forum.foobar2000.com/forum/showthread.php?495-Skin-Metro-UI-(Dark-Theme)
+  - Dark Theme page 2: https://web.archive.org/web/2020/http://forum.foobar2000.com/forum/showthread.php?495-Skin-Metro-UI-(Dark-Theme)/page2
+  - Light Theme (#501): https://web.archive.org/web/2019/http://forum.foobar2000.com/forum/showthread.php?501-Skin-Metro-UI-(Light-Theme)
+  - Metro UI 2.0 (#595): https://web.archive.org/web/2019/http://forum.foobar2000.com/forum/showthread.php?595-Skins-Metro-UI-2-0-(both-light-and-dark-themes)
+- Hydrogenaudio re-uploads (preservation, author unknown to uploaders):
+  - Metro UI 2.0 (Dark and Light): https://hydrogenaudio.org/index.php/topic,120083.0.html
+  - Metro UI 1.0 and others: https://hydrogenaudio.org/index.php?topic=120199.0
+- Nightowl 2.0 thread (credits "Metro UI 2.0 created by BkunS"): https://hydrogenaudio.org/index.php/topic,123804.0.html
+- Metro UI 2.0 mirror in AlienCat repo: https://github.com/lexterror/Foobar2000-MobileSkinAlienCat
+- audio-file.org themes list (links the original Metro threads): https://audio-file.org/foobar2000-cui-dui-themes/
+- Public skins list for v1.5+: https://hydrogenaudio.org/index.php/topic,126458.0.html
+- Microsoft Fluent UI System Icons (MIT, possible icon source): https://github.com/microsoft/fluentui-system-icons
 - foobar2000 title formatting reference (desktop syntax used by format 2 labels):
   https://wiki.hydrogenaudio.org/index.php?title=Foobar2000:Title_Formatting_Reference
 - Local files analysed: `Metro UI (Dark).fbskin` (v1.6, format 1) and `Reformation Dark.fbskin`

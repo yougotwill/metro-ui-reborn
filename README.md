@@ -43,9 +43,30 @@ cd src && zip -0 -X -r "../Metro UI Reborn.fbskin" . -x '.*'
 
 See [NOTES.md](NOTES.md) for the full format reference.
 
+## Special thanks
+
+Metro UI Reborn exists because of the work of these skin designers:
+
+- **BkunS** (*davidsunsbk* on the old foobar2000 mobile forum) designed the original
+  **Metro UI** skins: Metro UI (Dark) and (Light) in December 2016, then **Metro UI 2.0**
+  inspired by Windows 10 Groove. The layouts, palette and iconography of this project come from that work.
+  ([original thread, archived](https://web.archive.org/web/2018/http://forum.foobar2000.com/forum/showthread.php?495-Skin-Metro-UI-(Dark-Theme)))
+- **rxtx** (credited as *"Claude x rxtx"*) designed **Reformation** and **Reformation Onyx (Dark)**,
+  the format 2 skins that showed how to handle radio and live streams well.
+- **Lebon14** and **Alidl** on Hydrogenaudio, and **topklc** on GitHub, preserved these skins
+  after the original foobar2000 mobile forum went offline.
+
 ## Credits
 
-- **Metro UI (Dark)**: original skin and artwork by **BkunS**.
-- **Reformation Dark**: used as a reference for format 2 and live stream handling.
-- Skin format documentation: Hydrogenaudio wiki and the foobar2000 mobile Skin Designer guide.
+- Skin format documentation: the Hydrogenaudio wiki and the foobar2000 mobile Skin Designer guide.
   Full list in [NOTES.md](NOTES.md#references).
+
+## Licence
+
+Original work in this repository (layouts, artwork, title formatting and documentation written for
+Metro UI Reborn) is licensed under
+[Creative Commons Attribution-ShareAlike 4.0 International](LICENSE) (CC BY-SA 4.0).
+
+Metro UI Reborn's design is based on BkunS's Metro UI skins, which were shared without a licence.
+This licence covers only our own contributions, not BkunS's original work. See
+[NOTES.md](NOTES.md#7-provenance-and-licensing) for details.
