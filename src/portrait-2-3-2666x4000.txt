@@ -75,70 +75,90 @@ right
 *if radio
 
 [label]
-208,2575,2250,100
-left
-[font-np-composer]Live stream$if(%__codec%,  $char(183)  $upper(%__codec%),)$if(%__bitrate%,  $char(183)  %__bitrate% kbps,)
-
-[label]
-208,2675,2250,250
-centered
+208,2575,2250,180
+left,noreducesize
 [font-np-title]%title%
 
 [label]
-208,2950,2250,150
-centered
-[font-np-artist]$if(%artist%,%artist%,)
+208,2785,2250,125
+left
+[font-np-detail]$if(%artist%,%artist%,)
 
 [label]
-208,3125,2250,125
-centered
-[font-np-album][infosource-nowplaying-static]%title%$if(%genre%,  $char(183)  %genre%,)
+208,2935,2250,105
+left
+[font-np-detail-i][infosource-nowplaying-static]%title%
+
+[label]
+208,3065,2250,95
+left
+[font-np-detail][infosource-nowplaying-static]$if(%genre%,%genre%,)
+
+[label]
+208,3175,2250,95
+left
+[font-np-detail]$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,)
 
 *elseif classical
 
 [label]
-208,2575,2250,100
-left
-[font-np-composer]$if(%composer%,%composer%,)
-
-[label]
-208,2675,2250,250
-centered
+208,2575,2250,180
+left,noreducesize
 [font-np-title]%title%
 
 [label]
-208,2950,2250,150
-centered
-[font-np-artist]$if(%artist%,%artist%,)
+208,2785,2250,125
+left
+[font-np-detail]$if(%artist%,%artist%,)
 
 [label]
-208,3125,2250,125
-centered
-[font-np-album]$if(%album%,%album%,)
+208,2935,2250,105
+left
+[font-np-detail-i]$if(%album%,%album%,)
+
+[label]
+208,3065,2250,95
+left
+[font-np-detail]$if(%composer%,%composer%,)
+
+[label]
+208,3175,2250,95
+left
+[font-np-detail]$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,)
 
 *else
 
 [label]
-208,2575,2250,200
-centered
+208,2575,2250,180
+left,noreducesize
 [font-np-title]%title%
 
 [label]
-208,2875,2250,175
-centered
-[font-np-artist]$if(%artist%,%artist%,)
+208,2785,2250,125
+left
+[font-np-detail]$if(%artist%,%artist%,)
 
 [label]
-208,3100,2250,125
-centered
-[font-np-album]$if(%album%,%album%,)
+208,2935,2250,105
+left
+[font-np-detail-i]$if(%album%,%album%,)
+
+[label]
+208,3065,2250,95
+left
+[font-np-detail]$if(%genre%,%genre%$if(%date%,  $char(183)  ,),)$if(%date%,$year(%date%),)
+
+[label]
+208,3175,2250,95
+left
+[font-np-detail]$if(%__codec%,$upper(%__codec%),)$if(%__bitrate%,$if(%__codec%,  $char(183)  ,)%__bitrate% kbps,)
 
 *end
 *else
 
 [label]
 208,2725,2250,200
-centered
+left
 [font-np-muted]Not Playing
 
 *end

@@ -43,9 +43,8 @@ titlefont: 225,225,225
 albumfont: 153,153,153
 
 font-np-title: 235,235,235
-font-np-artist: 204,204,204
-font-np-album: 153,153,153;italic
-font-np-composer: 128,128,128;italic
+font-np-detail: 150,150,150
+font-np-detail-i: 150,150,150;italic
 font-np-muted: 128,128,128
 font-np-next: 192,192,192
 font-np-time: 235,235,235

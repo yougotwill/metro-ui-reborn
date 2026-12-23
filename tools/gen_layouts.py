@@ -33,10 +33,19 @@ def opt(field: str) -> str:
     return f"$if(%{field}%,%{field}%,)"
 
 
+DOT = "  $char(183)  "     # " · " separator, via $char like Reformation's $char(9679)
+
+# Track rows are left-aligned (Metro UI 2.0 style). The title keeps its colour;
+# every other row uses the greyer font-np-detail (italic for album/station).
 TITLE = "[font-np-title]%title%"
-ARTIST = "[font-np-artist]" + opt("artist")
-ALBUM = "[font-np-album]" + opt("album")
-COMPOSER = "[font-np-composer]" + opt("composer")
+ARTIST = "[font-np-detail]" + opt("artist")
+ALBUM = "[font-np-detail-i]" + opt("album")
+COMPOSER = "[font-np-detail]" + opt("composer")
+GENRE_YEAR = ("[font-np-detail]$if(%genre%,%genre%$if(%date%," + DOT + ",),)"
+              "$if(%date%,$year(%date%),)")
+# file details, like the Black skin's "[codeclong] [bitrate]" row
+FORMAT = ("[font-np-detail]$if(%__codec%,$upper(%__codec%),)"
+          "$if(%__bitrate%,$if(%__codec%," + DOT + ",)%__bitrate% kbps,)")
 NOT_PLAYING = "[font-np-muted]Not Playing"
 NEXT = "Next: [font-np-next][nexttitle][font-np-muted] - [nextartist]"
 ELAPSED = "[font-np-time][currentposition]"
@@ -46,28 +55,19 @@ LENGTH = "[length]"
 # A stream has two info sets: the static one from the stream headers (station
 # name as %title%, genre) and the dynamic one that changes with every song
 # (%title%/%artist% split from "Artist - Title"). Labels read the dynamic set
-# unless they say [infosource-nowplaying-static]. Radio reuses the four
-# classical rows, so no new coordinates are needed.
-DOT = "  $char(183)  "     # " · " separator, via $char like Reformation's $char(9679)
-RADIO_HEADER = ("[font-np-composer]Live stream"
-                f"$if(%__codec%,{DOT}$upper(%__codec%),)"
-                f"$if(%__bitrate%,{DOT}%__bitrate% kbps,)")
-RADIO_TITLE = TITLE                                   # dynamic: the current song
-RADIO_ARTIST = ARTIST                                 # dynamic: hidden when absent
-RADIO_STATION = ("[font-np-album][infosource-nowplaying-static]%title%"
-                 f"$if(%genre%,{DOT}%genre%,)")       # static: stays put
+# unless they say [infosource-nowplaying-static] (device-verified Dec 2026).
+STATION = "[font-np-detail-i][infosource-nowplaying-static]%title%"
+STATION_GENRE = "[font-np-detail][infosource-nowplaying-static]" + opt("genre")
 LIVE = "[font-np-time]$char(9679)  LIVE"
 
+# The title never auto-shrinks (noreducesize), so it keeps one size whether it
+# shows a long station name or a short song title; too-long text gets "..".
+TITLE_FLAGS = "left,noreducesize"
 
-def meta_line() -> str:
-    """Landscape 'genre  year' line under the album (Metro: [genre]  [year])."""
-    # The two-space separator is only emitted when both tags exist, so a missing
-    # genre or date never leaves stray spaces (which would push a centred label
-    # off-centre). With neither tag the label is empty and draws nothing.
-    # Nested $if rather than [..] sections: the skin parser treats square
-    # brackets as skin tags.
-    return ("[font-np-album]$if(%genre%,%genre%$if(%date%,  ,),)"
-            "$if(%date%,$year(%date%),)")
+# Five track rows as (y offset, height) from each layout's rows_y.
+#   1 title | 2 artist | 3 album / station | 4 genre·year / composer / genre | 5 codec·bitrate
+PORTRAIT_ROWS = [(0, 180), (210, 125), (360, 105), (490, 95), (600, 95)]
+LANDSCAPE_ROWS = [(0, 200), (230, 150), (410, 125), (565, 110), (705, 110)]
 
 
 # ── Shared blocks ───────────────────────────────────────────────────────────
@@ -90,12 +90,21 @@ def seek_area(L, x, y, w, times_y):
     L.raw("*end", "")
 
 
-def radio_rows(L, x, w, cl):
-    """Live-stream track info on the classical rows (cl)."""
-    L.label(x, cl["composer"][0], w, cl["composer"][1], "left", RADIO_HEADER)
-    L.label(x, cl["title"][0], w, cl["title"][1], "centered", RADIO_TITLE)
-    L.label(x, cl["artist"][0], w, cl["artist"][1], "centered", RADIO_ARTIST)
-    L.label(x, cl["album"][0], w, cl["album"][1], "centered", RADIO_STATION)
+def track_info(L, x, w, y0, rows, idle_y):
+    """The five left-aligned track rows; only row 3/4 content differs per branch."""
+    def five(row3, row4):
+        for i, content in enumerate([TITLE, ARTIST, row3, row4, FORMAT]):
+            dy, h = rows[i]
+            L.label(x, y0 + dy, w, h, TITLE_FLAGS if i == 0 else "left", content)
+    L.raw("*if playing", "*if radio", "")
+    five(STATION, STATION_GENRE)
+    L.raw("*elseif classical", "")
+    five(ALBUM, COMPOSER)
+    L.raw("*else", "")
+    five(ALBUM, GENRE_YEAR)
+    L.raw("*end", "*else", "")
+    L.label(x, idle_y, w, 200, "left", NOT_PLAYING)
+    L.raw("*end", "")
 
 
 # ── Element writers ─────────────────────────────────────────────────────────
@@ -152,31 +161,24 @@ class Layout:
 
 # ── Portrait ────────────────────────────────────────────────────────────────
 # m = side margin, cw = content width, art = album art square, ax = art x,
-# rows: y/h of each text row. Values transcribed from Metro UI (Dark) 1.6.
+# rows_y = top of the five track rows (see PORTRAIT_ROWS). Other values
+# transcribed from Metro UI (Dark) 1.6.
 PORTRAIT = {
     "portrait-9-16-2250x4000.txt": dict(
-        W=2250, art=2250, ax=0, m=50, cw=2150, times_y=2450,
-        cl=dict(composer=(2590, 100), title=(2690, 250), artist=(2965, 125), album=(3125, 100)),
-        np=dict(title=(2575, 200), artist=(2875, 150), album=(3075, 125)),
+        W=2250, art=2250, ax=0, m=50, cw=2150, times_y=2450, rows_y=2575,
         idle_y=2725, next_y=3275, next_w=1900,
         btn_y=3575, skipback=500, play=975, skipnext=1500, menu=1975),
     "portrait-10-16-2500x4000.txt": dict(
-        W=2500, art=2250, ax=125, m=125, cw=2250, times_y=2440,
-        cl=dict(composer=(2575, 100), title=(2675, 250), artist=(2950, 150), album=(3125, 125)),
-        np=dict(title=(2575, 200), artist=(2875, 150), album=(3075, 125)),
+        W=2500, art=2250, ax=125, m=125, cw=2250, times_y=2440, rows_y=2575,
         idle_y=2725, next_y=3275, next_w=2000,
         btn_y=3575, skipback=600, play=1100, skipnext=1650, menu=2175),
     "portrait-2-3-2666x4000.txt": dict(
-        W=2666, art=2250, ax=208, m=208, cw=2250, times_y=2450,
-        cl=dict(composer=(2575, 100), title=(2675, 250), artist=(2950, 150), album=(3125, 125)),
-        np=dict(title=(2575, 200), artist=(2875, 175), album=(3100, 125)),
+        W=2666, art=2250, ax=208, m=208, cw=2250, times_y=2450, rows_y=2575,
         idle_y=2725, next_y=3300, next_w=2000,
         btn_y=3575, skipback=683, play=1183, skipnext=1733, menu=2258),
     "portrait-3-4-3000x4000.txt": dict(
-        W=3000, art=2500, ax=250, m=250, cw=2500, times_y=2700,
-        cl=dict(composer=(2850, 100), title=(2950, 200), artist=(3175, 125), album=(3325, 100)),
-        np=dict(title=(2800, 200), artist=(3075, 150), album=(3275, 125)),
-        idle_y=2725, next_y=None, next_w=None,          # 3:4 has no room for "next"
+        W=3000, art=2500, ax=250, m=250, cw=2500, times_y=2700, rows_y=2825,
+        idle_y=2975, next_y=None, next_w=None,          # 3:4 has no room for "next"
         btn_y=3550, skipback=800, play=1350, skipnext=1950, menu=2550),
 }
 
@@ -195,22 +197,7 @@ def portrait(name, p):
     seek_area(L, m, art, cw, p["times_y"])
 
     L.comment("track info")
-    cl = p["cl"]
-    L.raw("*if playing", "*if radio", "")
-    radio_rows(L, m, cw, cl)
-    L.raw("*elseif classical", "")
-    L.label(m, cl["composer"][0], cw, cl["composer"][1], "left", COMPOSER)
-    L.label(m, cl["title"][0], cw, cl["title"][1], "centered", TITLE)
-    L.label(m, cl["artist"][0], cw, cl["artist"][1], "centered", ARTIST)
-    L.label(m, cl["album"][0], cw, cl["album"][1], "centered", ALBUM)
-    L.raw("*else", "")
-    n = p["np"]
-    L.label(m, n["title"][0], cw, n["title"][1], "centered", TITLE)
-    L.label(m, n["artist"][0], cw, n["artist"][1], "centered", ARTIST)
-    L.label(m, n["album"][0], cw, n["album"][1], "centered", ALBUM)
-    L.raw("*end", "*else", "")
-    L.label(m, p["idle_y"], cw, 200, "centered", NOT_PLAYING)
-    L.raw("*end", "")
+    track_info(L, m, cw, p["rows_y"], PORTRAIT_ROWS, p["idle_y"])
 
     if p["next_y"] is not None:
         L.comment("next track")
@@ -229,33 +216,25 @@ def portrait(name, p):
 
 # ── Landscape ───────────────────────────────────────────────────────────────
 # top = height of the art/info area; art = (x, y, size); col/cw = info column;
-# meta = whether the classical branch also shows genre/year (not on 16:9).
+# rows_y = top of the five track rows (see LANDSCAPE_ROWS).
 LANDSCAPE = {
     "landscape-16-9-4000x2250.txt": dict(
-        H=2250, top=1450, art=(200, 100, 1250), col=1650, cw=2150, meta_cl=None,
-        cl=dict(composer=(150, 100), title=(250, 300), artist=(600, 150), album=(775, 125)),
-        np=dict(title=(150, 250), artist=(450, 175), album=(725, 125), meta=(900, 100)),
+        H=2250, top=1450, art=(200, 100, 1250), col=1650, cw=2150, rows_y=150,
         idle_y=400, next_y=1100, next_w=1900,
         bar=(200, 3600), ctl_y=1850, vol_w=550,
         skipback=1350, play=1825, skipnext=2350),
     "landscape-16-10-4000x2500.txt": dict(
-        H=2500, top=1700, art=(75, 75, 1550), col=1700, cw=2225, meta_cl=(1075, 100),
-        cl=dict(composer=(125, 100), title=(225, 300), artist=(575, 150), album=(900, 125)),
-        np=dict(title=(150, 250), artist=(500, 175), album=(850, 125), meta=(1075, 100)),
+        H=2500, top=1700, art=(75, 75, 1550), col=1700, cw=2225, rows_y=150,
         idle_y=325, next_y=1350, next_w=1975,
         bar=(75, 3850), ctl_y=2125, vol_w=600,
         skipback=1300, play=1825, skipnext=2400),
     "landscape-3-2-4000x2666.txt": dict(
-        H=2666, top=1800, art=(75, 75, 1650), col=1800, cw=2125, meta_cl=(1175, 100),
-        cl=dict(composer=(150, 100), title=(250, 300), artist=(625, 150), album=(975, 125)),
-        np=dict(title=(175, 250), artist=(550, 175), album=(950, 125), meta=(1150, 100)),
+        H=2666, top=1800, art=(75, 75, 1650), col=1800, cw=2125, rows_y=175,
         idle_y=400, next_y=1450, next_w=1875,
         bar=(75, 3850), ctl_y=2250, vol_w=600,
         skipback=1300, play=1825, skipnext=2400),
     "landscape-4-3-4000x3000.txt": dict(
-        H=3000, top=2000, art=(75, 125, 1750), col=1900, cw=2025, meta_cl=(1225, 100),
-        cl=dict(composer=(250, 100), title=(350, 300), artist=(700, 150), album=(1025, 125)),
-        np=dict(title=(250, 250), artist=(600, 175), album=(900, 125), meta=(1100, 100)),
+        H=3000, top=2000, art=(75, 125, 1750), col=1900, cw=2025, rows_y=250,
         idle_y=400, next_y=1525, next_w=1775,
         bar=(75, 3850), ctl_y=2525, vol_w=600,
         skipback=1350, play=1825, skipnext=2350),
@@ -273,25 +252,7 @@ def landscape(name, p):
     ax, ay, asz = p["art"]
     L.art("main", ax, ay, asz, asz)
 
-    cl = p["cl"]
-    L.raw("*if playing", "*if radio", "")
-    radio_rows(L, col, cw, cl)
-    L.raw("*elseif classical", "")
-    L.label(col, cl["composer"][0], cw, cl["composer"][1], "left", COMPOSER)
-    L.label(col, cl["title"][0], cw, cl["title"][1], "centered", TITLE)
-    L.label(col, cl["artist"][0], cw, cl["artist"][1], "centered", ARTIST)
-    L.label(col, cl["album"][0], cw, cl["album"][1], "centered", ALBUM)
-    if p["meta_cl"]:
-        L.label(col, p["meta_cl"][0], cw, p["meta_cl"][1], "centered", meta_line())
-    L.raw("*else", "")
-    n = p["np"]
-    L.label(col, n["title"][0], cw, n["title"][1], "centered", TITLE)
-    L.label(col, n["artist"][0], cw, n["artist"][1], "centered", ARTIST)
-    L.label(col, n["album"][0], cw, n["album"][1], "centered", ALBUM)
-    L.label(col, n["meta"][0], cw, n["meta"][1], "centered", meta_line())
-    L.raw("*end", "*else", "")
-    L.label(col, p["idle_y"], cw, 200, "centered", NOT_PLAYING)
-    L.raw("*end", "")
+    track_info(L, col, cw, p["rows_y"], LANDSCAPE_ROWS, p["idle_y"])
 
     L.comment("next track")
     L.raw("*if next", "")

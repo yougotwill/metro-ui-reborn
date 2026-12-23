@@ -245,7 +245,7 @@ def render(layout: Path, out: Path, width: int, env: dict):
             # app's medium-weight [b] with a hairline stroke in the text colour
             weight = ["-stroke", f"rgb({rgb})", "-strokewidth", f"{max(pt / 40, 0.6):.2f}"] if bold else []
             # shrink to fit width down to ~64%, like the app, then let it clip
-            for _ in range(6):
+            for _ in range(0 if "noreducesize" in p[1] else 6):
                 r = subprocess.run(["magick", "-font", font, "-pointsize", f"{pt:.1f}", *weight,
                                     f"label:{text}", "-format", "%w", "info:"],
                                    capture_output=True, text=True)

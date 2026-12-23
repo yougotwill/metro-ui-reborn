@@ -389,6 +389,18 @@ This is a useful reference for the v2 direction. It's closer to the Windows Phon
 
 ---
 
+### 5.1 Metro UI Reborn changes from the original layout (Dec 2026)
+
+Requested after testing on an Android TV (which uses the landscape 16:9 layout):
+- Track text is **left-aligned** (Metro UI 2.0 style) in five fixed rows: title · artist · album /
+  station · genre·year / composer / station genre · codec·bitrate. Positions come from
+  `PORTRAIT_ROWS` / `LANDSCAPE_ROWS` in `tools/gen_layouts.py`.
+- Title stays 235 grey and uses `left,noreducesize`, so it keeps one size (long titles end in `..`
+  instead of shrinking). Other rows are one grey (150), with album/station in italic.
+- The bottom row shows file details (codec · bitrate) for every track, like the Black skin.
+- On a live stream the station is row 3 and its genre row 4, both from the static info set. The
+  redundant "Live stream" text was dropped, since "● LIVE" shows by the seek bar.
+
 ## 6. Working plan / tooling for v2
 
 1. Work in an unpacked folder (`src/`): `skindef.txt`, one `.txt` per subskin, and PNGs.
