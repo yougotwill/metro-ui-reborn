@@ -338,10 +338,12 @@ like tags.
   toggles mute, with image 3/4 (muted speaker) as its second state.
 - Extra non-skin files such as `LICENSE.txt` were never isolated, because the PNG problem masked every
   test. The release package leaves them out.
-- **Live streams with the music layout:** the station name and genre (from the stream headers) show
-  first. When the stream sends a now-playing `Artist - Title`, `%title%`/`%artist%` switch to it and
-  the station name and genre disappear. That's expected. Keeping the station name needs
-  `[infosource-nowplaying-static]` (step 2).
+- **Live streams have two info sets.** The static set (stream headers: station name as `%title%`, genre,
+  codec, bitrate) shows first. When the stream sends a now-playing `Artist - Title`, the dynamic set
+  takes over: `%title%`/`%artist%` become the song and `%genre%` goes empty. Labels that read
+  `[infosource-nowplaying-static]` keep showing the station and genre (verified on device). Until the
+  first song title arrives, both sets show the station name, so title and station briefly duplicate.
+  That's expected and short-lived.
 
 ## 5. Metro UI (Dark) 1.6 — anatomy of the v1 skin
 
@@ -546,7 +548,11 @@ haven't seen it render or act · ❓ Untested · ❌ Unsupported = seen failing 
 | Missing `%field%` prints `?` | ✅ (behaviour) | `?` for album, `?0000` for `%genre%$year(%date%)` on Android |
 | `$if()`, `$year()` | ✅ | Metro UI Reborn genre/year line after the fix |
 | `[...]` conditional sections | ❌ (by design) | The skin reads square brackets as its own tags. Use `$if()` |
-| `[infosource-nowplaying-static]` | ⚠️ | Documented in the wiki; Reformation uses it. Step 2 will test it in our layout |
+| `[infosource-nowplaying-static]` | ✅ | Metro UI Reborn radio view, Android, Dec 2026: station name stays when song titles arrive |
+| Static set includes `%genre%` | ✅ | Same test: "Station · Genre" shows and stays |
+| `%__codec%`, `%__bitrate%` on streams | ✅ | Same test: "Live stream · AAC · 320 kbps" fills in |
+| `$char()`, `$upper()` | ✅ | Same test: `$char(183)` (·) and `$char(9679)` (●) render |
+| `*if seekable` / `*else` for live streams | ✅ | Same test: static line + "● LIVE" replaces the seek bar |
 
 ## References
 

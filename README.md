@@ -7,13 +7,13 @@ foobar2000 mobile skin format (`skin-format: 2`, app v1.5+). It keeps the origin
 the portrait and landscape layouts, and adds support for modern screen sizes and better
 information for internet radio and live streams.
 
-> **Status:** v1.0 port done (format 2, Metro's original 8 layouts), tested on Android. Live-stream support is next.
+> **Status:** v1.0 port done (format 2, Metro's original 8 layouts), tested on Android, with a live-stream view. Modern screen sizes are next.
 
 ## Goals
 
 - [x] Port Metro UI (Dark) 1.6 from the legacy format 1 (`DGC` container) to format 2 (zip),
       keeping its colours and portrait and landscape layouts, with new Fluent UI icons
-- [ ] Show useful information for live streams and radio (station, stream title, codec, bitrate)
+- [x] Show useful information for live streams and radio (station, stream title, codec, bitrate)
 - [ ] Add layouts for modern aspect ratios (19.5:9 – 21:9 phones, tablets)
 
 ## Installing (once released)
